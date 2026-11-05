@@ -1,9 +1,9 @@
 ## Summary
 
-## MATLAB parity
+## Comparison with the MATLAB original
 
 - [ ] Behaviour matches the MATLAB original, or the divergence is deliberate and explained above.
-- [ ] Parity scenarios updated/run (list them), or not applicable.
+- [ ] Test cases in `examples/scenarios/` updated/run against the MATLAB results (list them), or not applicable.
 
 ## Checks
 

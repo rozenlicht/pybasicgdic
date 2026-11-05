@@ -3,7 +3,7 @@ function dump_gui(outfile)
 % (with pixel geometry relative to the figure) to a JSON file.
 
 here = fileparts(mfilename('fullpath'));
-src = bgdic_source();
+src = original_dir();
 addpath(src);
 work = tempname;
 mkdir(work);

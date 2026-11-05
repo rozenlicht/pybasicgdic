@@ -1,11 +1,12 @@
-"""Drive the Qt GUI through its widgets and compare the result with a MATLAB golden.
+"""Drive the Qt GUI through its widgets and compare the result with the
+MATLAB reference result for the same scenario.
 
 usage: python tools/gui_smoke.py [scenario] [--shots DIR]
 
 The scenario's actions are replayed by clicking buttons, typing into
 edit boxes and choosing popup entries in the real MainWindow (offscreen).
 Only file, area and point pickers are answered from the scenario, the
-same way the MATLAB oracle answers them.
+same way the MATLAB scripts answer them.
 """
 
 from __future__ import annotations
@@ -54,7 +55,7 @@ class GuiDriver:
     def click(self, tag, fn=None):
         w = self.widget(tag, fn)
         if not w.isEnabled():
-            # the MATLAB oracle invokes callbacks of disabled controls too
+            # the MATLAB replay script invokes callbacks of disabled controls too
             # (e.g. after an error left the GUI busy); a user would press Esc
             print(f"[gui] {tag} is disabled; invoking its callback directly")
             k = self.w.widgets[tag].index(w)
@@ -150,7 +151,7 @@ class GuiDriver:
             tag = a["tag"]
             self.click(tag)
         elif op == "rescompute":
-            # the oracle calls rescompute() directly; the popup's own callback is plotres
+            # the MATLAB replay script calls rescompute() directly; the popup's own callback is plotres
             strs = self.s.get("resstraindef", "String")
             self.s.set("resstraindef", "Value", strs.index(a["straindef"]) + 1)
             self.w._run(self.s.rescompute)
@@ -221,7 +222,8 @@ def main(argv):
                 if a.get("error") and not any(k == "error" for k, _ in drv.q.log[n0:]):
                     drv.q.log.append(("error", ""))
         sd = [a["straindef"] for a in sc["actions"] if a["op"] == "rescompute"]
-        rep = compare(w.s.D, str(ROOT / "golden" / f"{name}.mat"), straindef=sd[-1] if sd else None, ui=w.s.ui, log=drv.q.log)
+        reference = ROOT / "matlab_reference" / "results" / f"{name}.mat"
+        rep = compare(w.s.D, str(reference), straindef=sd[-1] if sd else None, ui=w.s.ui, log=drv.q.log)
         print(f"===== {name} (driven through the Qt widgets)")
         print(rep.summary())
         if shots:

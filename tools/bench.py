@@ -1,11 +1,11 @@
-"""Small wall-clock comparison: Python BasicGDIC vs MATLAB R2025b oracle.
+"""Small wall-clock comparison: Python BasicGDIC vs the original MATLAB R2025b program.
 
 usage:
   python tools/bench.py                     # default short set
   python tools/bench.py affine_single quad_t6b
   python tools/bench.py --python-only ...   # skip MATLAB
   python tools/bench.py --matlab-only ...
-  python tools/bench.py --reuse-golden ...  # use golden/*.mat MATLAB timings
+  python tools/bench.py --reuse-results ... # use timings stored in matlab_reference/results/*.mat
 
 Writes build/bench_report.txt and build/bench/<name>_{py,ml}.json timing dumps.
 """
@@ -58,7 +58,7 @@ def run_matlab_batch(names: list[str], outdir: Path) -> dict[str, dict]:
         raise FileNotFoundError(f"MATLAB not found at {MATLAB}")
     outdir.mkdir(parents=True, exist_ok=True)
     log = outdir / "matlab_batch.log"
-    lines = [f"addpath('{ROOT / 'oracle'}');"]
+    lines = [f"addpath('{ROOT / 'matlab_reference' / 'scripts'}');"]
     for name in names:
         scen = ROOT / "examples" / "scenarios" / f"{name}.json"
         mat = outdir / f"{name}_matlab.mat"
@@ -100,15 +100,16 @@ def run_matlab_batch(names: list[str], outdir: Path) -> dict[str, dict]:
     return out
 
 
-def load_golden_matlab(name: str) -> dict:
+def load_matlab_result(name: str) -> dict:
+    """Timings recorded when the MATLAB reference result was made."""
     import scipy.io
 
-    gold = ROOT / "golden" / f"{name}.mat"
-    o = scipy.io.loadmat(gold, squeeze_me=True, struct_as_record=False)["oracle"]
+    reference = ROOT / "matlab_reference" / "results" / f"{name}.mat"
+    o = scipy.io.loadmat(reference, squeeze_me=True, struct_as_record=False)["oracle"]
     timing = [float(x) for x in o.timing]
     return {
         "name": name,
-        "engine": "matlab-golden",
+        "engine": "matlab-reference",
         "wall_s": float(sum(timing)),
         "timing": timing,
         "matlab_version": str(o.matlab_version),
@@ -150,7 +151,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("names", nargs="*", default=DEFAULT)
     p.add_argument("--python-only", action="store_true")
     p.add_argument("--matlab-only", action="store_true")
-    p.add_argument("--reuse-golden", action="store_true", help="use golden/*.mat MATLAB timings")
+    p.add_argument("--reuse-results", action="store_true", help="use timings stored in matlab_reference/results/*.mat")
     args = p.parse_args(argv)
 
     outdir = ROOT / "build" / "bench"
@@ -172,9 +173,9 @@ def main(argv: list[str] | None = None) -> int:
             (outdir / f"{name}_py.json").write_text(json.dumps(py_results[name], indent=2))
 
     if not args.python_only:
-        if args.reuse_golden:
+        if args.reuse_results:
             for name in args.names:
-                ml_results[name] = load_golden_matlab(name)
+                ml_results[name] = load_matlab_result(name)
                 (outdir / f"{name}_ml.json").write_text(json.dumps(ml_results[name], indent=2))
         else:
             print("\n----- matlab batch -----", flush=True)

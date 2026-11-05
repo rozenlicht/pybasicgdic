@@ -1,7 +1,7 @@
 """Validate basicgdic.cgal_dt2.delaunay against MATLAB delaunay output.
 
     python tools/cgal_validate.py gen      # writes build/dt_cases.mat
-    (MATLAB) oracle/dt_oracle.m           # writes build/dt_matlab.mat
+    (MATLAB) matlab_reference/scripts/matlab_delaunay.m   # writes build/dt_matlab.mat
     python tools/cgal_validate.py check
 """
 

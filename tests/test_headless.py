@@ -9,11 +9,11 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 @pytest.mark.slow
 def test_headless_mode_matches_matlab():
-    if not (ROOT / "golden" / "headless_affine.mat").exists():
-        pytest.skip("no headless golden")
-    import headless_parity
+    if not (ROOT / "matlab_reference" / "results" / "headless_affine.mat").exists():
+        pytest.skip("no MATLAB reference result for headless mode")
+    import compare_headless_with_matlab
 
-    assert headless_parity.main("affine") == 0
+    assert compare_headless_with_matlab.main("affine") == 0
 
 
 def test_missing_inputfile_reports_like_matlab(tmp_path):

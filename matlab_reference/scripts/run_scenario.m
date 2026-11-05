@@ -2,12 +2,13 @@ function run_scenario(scenariofile, outfile)
 % Replay a scenario (JSON list of GUI actions) on the original BasicGDIC
 % and save the resulting guidata to OUTFILE (-v7 MAT).
 %
-% Interactive dialogs are replaced by the scripted stubs in oracle/stubs;
-% the stubs are removed from the path again when this function returns.
+% Interactive dialogs are replaced by the scripted stand-ins in
+% matlab_reference/scripts/stubs; they are removed from the path again
+% when this function returns.
 
 here = fileparts(mfilename('fullpath'));
 stubs = fullfile(here,'stubs');
-src = bgdic_source();
+src = original_dir();
 sc = jsondecode(fileread(scenariofile));
 if isfield(sc,'freemem')
     setappdata(0,'bgdic_freemem',sc.freemem);
@@ -54,19 +55,21 @@ for k = 1:numel(actions)
         end
     end
     timing(k) = toc(t0);
-    fprintf('[oracle] %2d %-16s %8.2f s\n',k,a.op,timing(k));
+    fprintf('[matlab] %2d %-16s %8.2f s\n',k,a.op,timing(k));
 end
 
 D = guidata(H);
 D.gui = rmfield(D.gui, intersect(fieldnames(D.gui),{'waithandles'}));
 messages = bgdic_queue('messages');
+% Run details saved next to the program state. The variable is still
+% called "oracle" inside the .mat file so existing result files stay readable.
 oracle.matlab_version = version;
 oracle.computer = computer;
 oracle.timing = timing;
 oracle.messages = messages;
 oracle.ui = ui_state(H);
 save(outfile,'D','oracle','-v7');
-fprintf('[oracle] saved %s\n',outfile);
+fprintf('[matlab] saved %s\n',outfile);
 end
 
 function finish(H, stubs, old)
@@ -85,7 +88,7 @@ switch a.op
         names = cellstr(a.files);
         d = a.dir;
         if d(1) == '@'
-            d = fullfile(fileparts(fileparts(mfilename('fullpath'))), d(2:end));
+            d = fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), d(2:end));
         end
         bgdic_queue('push','uigetfile',{names(:)', [d filesep]});
         press(H,'fileadd');

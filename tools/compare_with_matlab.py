@@ -1,6 +1,7 @@
-"""Run scenarios in Python and compare against the MATLAB goldens.
+"""Run scenarios in Python and compare them with the MATLAB reference results
+(matlab_reference/results/<name>.mat).
 
-usage: python tools/parity.py [name ...] [--cached] [--all]
+usage: python tools/compare_with_matlab.py [name ...] [--cached] [--all] [--ok]
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from basicgdic.scenario import run_scenario  # noqa: E402
 
 
 def run(name, cached=False, show_ok=False):
-    cache = ROOT / "build" / "parity" / f"{name}.pkl"
+    cache = ROOT / "build" / "matlab_comparison" / f"{name}.pkl"
     cache.parent.mkdir(parents=True, exist_ok=True)
     if cached and cache.exists():
         D, ui, log = _unpack(pickle.loads(cache.read_bytes()))
@@ -28,15 +29,15 @@ def run(name, cached=False, show_ok=False):
             s, _ = run_scenario(ROOT / "examples" / "scenarios" / f"{name}.json")
         D, ui, log = s.D, s.ui, s.dialogs.log
         cache.write_bytes(pickle.dumps({"D": D, "ui": ui, "log": log}))
-    gold = ROOT / "golden" / f"{name}.mat"
-    if not gold.exists():
-        print(f"===== {name}: no golden")
+    reference = ROOT / "matlab_reference" / "results" / f"{name}.mat"
+    if not reference.exists():
+        print(f"===== {name}: no MATLAB reference result")
         return True
     import json
 
     acts = json.loads((ROOT / "examples" / "scenarios" / f"{name}.json").read_text())["actions"]
     sd = [a["straindef"] for a in acts if a["op"] == "rescompute"]
-    rep = compare(D, str(gold), straindef=sd[-1] if sd else None, ui=ui, log=log)
+    rep = compare(D, str(reference), straindef=sd[-1] if sd else None, ui=ui, log=log)
     print(f"===== {name}")
     print(rep.summary(show_ok=show_ok))
     return not rep.failures

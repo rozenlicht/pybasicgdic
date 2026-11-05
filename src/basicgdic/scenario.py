@@ -1,7 +1,7 @@
 """Replay a scenario (JSON list of GUI actions) on a Session.
 
-The same files drive oracle/run_scenario.m, so both implementations see
-exactly the same inputs.
+The same files drive matlab_reference/scripts/run_scenario.m, so both
+implementations see exactly the same inputs.
 """
 
 from __future__ import annotations

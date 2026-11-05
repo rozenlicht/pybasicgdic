@@ -8,4 +8,4 @@ labels: enhancement
 
 **Proposed change**
 
-**MATLAB parity note** (does this exist in the original, or is it a deliberate divergence?)
+**MATLAB original** (does this exist in the original program, or is it a deliberate divergence?)

@@ -23,12 +23,13 @@ htmlcov/
 # Local runtime output (BasicGDIC writes a defaults file into the CWD)
 /basicgdic_defaults.ini
 
-# MATLAB oracle goldens: large binary reference outputs (676 MB total,
-# incl. a 528 MB al_default.mat). Regenerate locally with MATLAB R2025b
-# (see oracle/run_bg.m) or obtain them from a release asset. Scenario
-# definitions under examples/scenarios/ are the source of truth.
-golden/*.mat
-golden/*.log
+# MATLAB reference results: large binary outputs (676 MB total, incl. a
+# 528 MB al_default.mat). Regenerate locally with MATLAB R2025b (see
+# matlab_reference/scripts/make_results.m) or obtain them from a release
+# asset. Scenario definitions under examples/scenarios/ are the source of truth.
+matlab_reference/results/*.mat
+matlab_reference/results/*.log
+matlab_reference/results/_batch_done.txt
 
 # OS / editor
 .DS_Store

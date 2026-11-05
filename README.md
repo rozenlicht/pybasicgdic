@@ -14,8 +14,8 @@ residuals **globally** over the whole region of interest, with a choice of
 basis functions (polynomial, harmonic, Zernike, B-spline and FEM
 T3/T6/Q4/Q8 meshes). The Python port reproduces the MATLAB R2025b
 behaviour — GUI layout, dialogs, `.mat` (v7.3) save/load and numerical
-results — validated against MATLAB oracle runs (55/55 scenarios,
-14,421 checks).
+results — checked against the original MATLAB program on 55 scripted
+test cases (14,421 individual checks, all passing).
 
 ## Download
 
@@ -68,31 +68,39 @@ Creates `~/Applications/PyBasicGDIC.app` (macOS), a freedesktop entry
 
 ```bash
 pip install -e ".[dev]"
-pytest -m "not slow"             # fast suite (no MATLAB goldens needed)
+pytest -m "not slow"             # fast suite (no MATLAB needed)
 ruff check src tests tools
 ```
 
-The full parity suite (`pytest -m slow`, `tools/parity.py --all`)
-compares against MATLAB golden files in `golden/*.mat`. Those binaries
-are **not** in git (676 MB); regenerate them with MATLAB R2025b via
-`oracle/run_bg.m`, or download them from a release asset. Scenario
-definitions in `examples/scenarios/` are the source of truth, and the
-upstream MATLAB tree is preserved in `vendor/BasicGDIC-master/`.
+### Checking against the original MATLAB program
 
-Performance notes and the parity report live in `tools/bench.py` and
-in the release assets.
+Each test case in `examples/scenarios/` is a JSON script of GUI steps
+(load these images, set this region, press this button). The original
+MATLAB program runs the same steps and its output is saved under
+`matlab_reference/results/`; the Python port must reproduce it:
+
+```bash
+pytest -m slow                           # all test cases
+python tools/compare_with_matlab.py affine_poly   # one, with a detailed report
+```
+
+The MATLAB result files are **not** in git (676 MB). Regenerate them
+with MATLAB R2025b (see [matlab_reference/README.md](matlab_reference/README.md))
+or download them from a release asset; without them the slow tests skip.
+`tools/bench.py` compares run times between the two programs.
 
 ## Repository layout
 
 ```
-src/basicgdic/     Python package (GUI, correlation engine, MAT I/O)
-examples/          Synthetic test images + scripted scenarios
-oracle/            MATLAB drivers that produce golden outputs
-vendor/            Upstream BasicGDIC MATLAB sources (reference)
-tests/             pytest suites (fast + slow parity)
-tools/             Parity, bench, GUI smoke and packaging helpers
-packaging/         PyInstaller spec for desktop builds
-.github/workflows/ CI + release packaging
+src/basicgdic/        Python package (GUI, correlation engine, MAT I/O)
+examples/data/        Test images
+examples/scenarios/   Scripted test cases shared by Python and MATLAB
+matlab_reference/     The original MATLAB program, the scripts that run it,
+                      and its saved results (see its README)
+tests/                pytest suites (fast + slow MATLAB comparison)
+tools/                MATLAB comparison, benchmark, GUI smoke test, helpers
+packaging/            PyInstaller spec and signing for desktop builds
+.github/workflows/    CI + release packaging
 ```
 
 ## Releases

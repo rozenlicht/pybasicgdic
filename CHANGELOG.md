@@ -6,11 +6,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow
 
 ## [Unreleased]
 
+### Changed
+- Repository layout: the original MATLAB program, the scripts that run it
+  and its saved results now live together under `matlab_reference/`
+  (previously `vendor/`, `oracle/` and `golden/`). Comparison tools were
+  renamed to `tools/compare_with_matlab.py` and
+  `tools/compare_headless_with_matlab.py`.
+
 ## [2.0.0] - 2026-10-21
 
 ### Added
-- Python/Qt reconstruction of MATLAB BasicGDIC 1.0 with MATLAB R2025b parity
-  (55/55 scripted scenarios, 14,421 checks).
+- Python/Qt reconstruction of MATLAB BasicGDIC 1.0, matching MATLAB R2025b
+  on 55 scripted test cases (14,421 checks).
 - Startup citation dialog crediting Jan Neggers, with DOI links.
 - Results colour limits autoscale across all frames, plus an **auto** button.
 - `L memory` (Mem. save) control with descriptive labels and tooltip.

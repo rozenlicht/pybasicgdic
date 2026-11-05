@@ -7,16 +7,17 @@ Original MATLAB code
 --------------------
 BasicGDIC was written by Jan Neggers (Copyright 2017 Jan Neggers) and is
 distributed under the BSD 2-Clause License. The upstream MATLAB sources are
-preserved under vendor/BasicGDIC-master/ for reference and for generating
-MATLAB oracle outputs (see oracle/).
+preserved unmodified under matlab_reference/original/ and are used to
+produce the reference results the Python port is compared against
+(see matlab_reference/).
 
 Python port
 -----------
 The Python reconstruction (src/basicgdic/) was written by Bart Verhaegh and
 is distributed under the same BSD 2-Clause License. It reproduces the
 behaviour of the MATLAB original, including GUI layout, dialogs, file
-formats (MAT v7.3 via HDF5), and numerical results validated against
-MATLAB R2025b oracle runs.
+formats (MAT v7.3 via HDF5), and numerical results checked against runs
+of the original program in MATLAB R2025b.
 
 Citation
 --------

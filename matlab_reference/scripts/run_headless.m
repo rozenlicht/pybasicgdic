@@ -1,9 +1,10 @@
 function run_headless(name)
 % Prepare a session from examples/headless/<name>.json (saved with
 % infosave), run basicgdic(inputfile, outputfile) on it, and store the
-% output state plus the headless console text in golden/headless_<name>.mat.
-root = fileparts(fileparts(mfilename('fullpath')));
-here = fullfile(root,'oracle');
+% output state plus the headless console text in
+% matlab_reference/results/headless_<name>.mat.
+here = fileparts(mfilename('fullpath'));
+root = fileparts(fileparts(here));
 txt = fileread(fullfile(root,'examples','headless',[name '.json']));
 txt = strrep(txt,'"@',['"' root '/']);
 outdir = fullfile(root,'build','headless');
@@ -16,7 +17,7 @@ infile = sc.input;
 outfile = fullfile(outdir,[name '_output_matlab.mat']);
 if exist(outfile,'file'), delete(outfile); end
 
-src = bgdic_source();
+src = original_dir();
 addpath(src);
 stubs = fullfile(here,'stubs');
 addpath(stubs);
@@ -35,8 +36,8 @@ oracle.crash = crash;
 oracle.messages = bgdic_queue('messages');
 oracle.inputfile = infile;
 oracle.outputfile = outfile;
-save(fullfile(root,'golden',['headless_' name '.mat']),'D','oracle','-v7');
-fprintf('[oracle] headless %s done\n',name);
+save(fullfile(root,'matlab_reference','results',['headless_' name '.mat']),'D','oracle','-v7');
+fprintf('[matlab] headless %s done\n',name);
 end
 
 function cleanupfn(old, stubs)

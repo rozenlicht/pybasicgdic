@@ -6,5 +6,5 @@
 *.BMP binary
 *.bmp binary
 
-# Upstream MATLAB sources; keep GitHub language stats on the Python port.
-vendor/** linguist-vendored
+# Unmodified upstream MATLAB program; keep GitHub language stats on the Python port.
+matlab_reference/original/** linguist-vendored

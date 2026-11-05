@@ -1,4 +1,5 @@
-"""Compare a Python Session.D with the MATLAB oracle output (guidata D).
+"""Compare a Python Session.D with the MATLAB reference result (guidata D
+saved by matlab_reference/scripts/run_scenario.m).
 
 Discrete quantities (sizes, iteration counts, convergence flags, index
 vectors, strings) must be identical. Floating point quantities are
@@ -281,11 +282,13 @@ def compare(D_py: dict, matfile: str, rtol=1e-8, verbose=False, straindef=None, 
             detail = f"length {len(sp)} vs {len(sm)}"
     rep.add("gui.stat", "exact", ok, detail)
 
-    oracle = _py(loadmat(matfile).get("oracle"))
-    if isinstance(oracle, dict) and ui is not None and isinstance(oracle.get("ui"), dict):
-        compare_ui(rep, ui, oracle["ui"])
-    if isinstance(oracle, dict) and log is not None:
-        compare_messages(rep, log, _as_list(oracle.get("messages")))
+    # MATLAB-side run details (UI state, dialog messages). The variable is
+    # still named "oracle" inside the .mat file so older result files load.
+    run_info = _py(loadmat(matfile).get("oracle"))
+    if isinstance(run_info, dict) and ui is not None and isinstance(run_info.get("ui"), dict):
+        compare_ui(rep, ui, run_info["ui"])
+    if isinstance(run_info, dict) and log is not None:
+        compare_messages(rep, log, _as_list(run_info.get("messages")))
     return rep
 
 
@@ -314,7 +317,7 @@ def _strlist(v):
 
 
 def _canon_memsave_label(s: str) -> str:
-    """Map Python-friendly L-memory labels back to MATLAB 0/1/2 for UI parity."""
+    """Map Python-friendly L-memory labels back to MATLAB 0/1/2 so the UI state compares equal."""
     t = str(s).strip().lower()
     if t in {"0", "1", "2"}:
         return t

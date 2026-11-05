@@ -1,8 +1,9 @@
-"""Headless mode parity: run `basicgdic input output` (Python CLI) on the
+"""Headless mode comparison: run `basicgdic input output` (Python CLI) on the
 input file that MATLAB's GUI saved, and compare the output file and the
-console text with MATLAB's headless run (golden/headless_<name>.mat).
+console text with MATLAB's headless run
+(matlab_reference/results/headless_<name>.mat).
 
-usage: python tools/headless_parity.py [name]
+usage: python tools/compare_headless_with_matlab.py [name]
 """
 
 from __future__ import annotations
@@ -37,10 +38,10 @@ def _console(text, outputfile):
 
 
 def main(name="affine"):
-    gold = ROOT / "golden" / f"headless_{name}.mat"
-    G = matio.loadmat(str(gold))
-    oracle = G["oracle"]
-    infile = str(oracle["inputfile"])
+    reference = ROOT / "matlab_reference" / "results" / f"headless_{name}.mat"
+    G = matio.loadmat(str(reference))
+    run_info = G["oracle"]  # MATLAB-side run details (variable name kept for old files)
+    infile = str(run_info["inputfile"])
     outfile = str(ROOT / "build" / "headless" / f"{name}_output_python.mat")
     buf = io.StringIO()
     work = tempfile.mkdtemp(prefix="bgdic_headless_")
@@ -48,9 +49,9 @@ def main(name="affine"):
         warnings.simplefilter("ignore", RuntimeWarning)
         _, code = headless(infile, outfile, cwd=work, stream=buf)
     D = conform_D(matio.loadmat(outfile)["bgdic"])
-    D["gui"]["stat"] = [s.replace(outfile, str(oracle["outputfile"])) for s in D["gui"]["stat"]]
-    rep = compare(D, str(gold))
-    want = _console(str(oracle["console"]), str(oracle["outputfile"]))
+    D["gui"]["stat"] = [s.replace(outfile, str(run_info["outputfile"])) for s in D["gui"]["stat"]]
+    rep = compare(D, str(reference))
+    want = _console(str(run_info["console"]), str(run_info["outputfile"]))
     got = _console(buf.getvalue(), outfile)
     ok_console = want == got
     detail = ""
@@ -62,7 +63,7 @@ def main(name="affine"):
         else:
             detail = f"{len(got)} vs {len(want)} lines"
     rep.add("headless console", "exact", ok_console, detail)
-    print(f"===== headless {name} (exit code {code}; MATLAB R2025b itself stops at: {oracle.get('crash')!r})")
+    print(f"===== headless {name} (exit code {code}; MATLAB R2025b itself stops at: {run_info.get('crash')!r})")
     print(rep.summary())
     return 0 if not rep.failures else 1
 
