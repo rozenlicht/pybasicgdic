@@ -13,6 +13,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow
   renamed to `tools/compare_with_matlab.py` and
   `tools/compare_headless_with_matlab.py`.
 
+### Fixed
+- `mpmath` is now declared as a dependency; it is needed by the
+  MATLAB-exact `cos`/`sin` for very large arguments and was missing from
+  clean installs.
+
 ## [2.0.0] - 2026-10-21
 
 ### Added

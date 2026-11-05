@@ -27,6 +27,7 @@ for pattern, dest in [
         datas.append((str(src), dest))
 
 hiddenimports = [
+    "mpmath",  # imported lazily in basicgdic.fdlibm for huge arguments
     "matplotlib.backends.backend_qtagg",
     "PySide6.QtCore",
     "PySide6.QtGui",
