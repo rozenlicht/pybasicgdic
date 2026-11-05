@@ -1,0 +1,136 @@
+{
+ "description": "quad_single_ladder",
+ "actions": [
+  {
+   "op": "fileadd",
+   "dir": "@examples/data/quadratic",
+   "files": [
+    "quadratic_00.png",
+    "quadratic_01.png",
+    "quadratic_02.png"
+   ]
+  },
+  {
+   "op": "roi",
+   "rect": [
+    12.3,
+    10.6,
+    116.8,
+    86.2
+   ]
+  },
+  {
+   "op": "basis",
+   "id": 1,
+   "type": "Polynomial",
+   "name": "p1",
+   "boundary": "1.4142",
+   "rows": "1",
+   "cols": "1",
+   "order": "1"
+  },
+  {
+   "op": "basis",
+   "id": 2,
+   "type": "Polynomial",
+   "name": "p2",
+   "boundary": "1.4142",
+   "rows": "1",
+   "cols": "1",
+   "order": "2"
+  },
+  {
+   "op": "basis",
+   "id": 3,
+   "type": "B-Spline",
+   "name": "b33",
+   "boundary": "1.4142",
+   "rows": "3",
+   "cols": "3",
+   "order": "3"
+  },
+  {
+   "op": "basis",
+   "id": 4,
+   "type": "B-Spline",
+   "name": "b44",
+   "boundary": "1.4142",
+   "rows": "4",
+   "cols": "4",
+   "order": "3"
+  },
+  {
+   "op": "set",
+   "tag": "prepAon",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "tag": "prepAbasis",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "tag": "prepBbasis",
+   "value": 2
+  },
+  {
+   "op": "set",
+   "tag": "prepCbasis",
+   "value": 3
+  },
+  {
+   "op": "set",
+   "tag": "finalbasis",
+   "value": 4
+  },
+  {
+   "op": "set",
+   "tag": "prepAlevel",
+   "string": "2"
+  },
+  {
+   "op": "set",
+   "tag": "prepAblur",
+   "string": "3"
+  },
+  {
+   "op": "set",
+   "tag": "prepBlevel",
+   "string": "1"
+  },
+  {
+   "op": "set",
+   "tag": "prepBblur",
+   "string": "2"
+  },
+  {
+   "op": "set",
+   "tag": "prepClevel",
+   "string": "0"
+  },
+  {
+   "op": "set",
+   "tag": "prepCblur",
+   "string": "0.5"
+  },
+  {
+   "op": "set",
+   "tag": "corliveview",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "tag": "dicprecision",
+   "value": 1
+  },
+  {
+   "op": "press",
+   "tag": "corgo"
+  },
+  {
+   "op": "rescompute",
+   "straindef": "small strain"
+  }
+ ]
+}

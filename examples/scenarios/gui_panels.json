@@ -1,0 +1,33 @@
+{
+  "name": "gui_panels",
+  "description": "Section and info panel switching, the DIC basis lists in section 6 (including MATLAB's undefined 'Nb' error when a selected basis was renamed), cg on/off, dimensions/relaxation enable states.",
+  "actions": [
+    {"op": "fileadd", "dir": "@examples/data/affine", "files": ["affine_00.png", "affine_01.png"]},
+    {"op": "roi", "rect": [12.3, 10.6, 116.8, 86.2]},
+    {"op": "basis", "id": 1, "type": "Polynomial", "name": "poly1", "boundary": "1.4142", "rows": "1", "cols": "1", "order": "1"},
+    {"op": "basis", "id": 2, "type": "Zernike", "name": "zern", "boundary": "1.4142", "rows": "1", "cols": "1", "order": "3"},
+    {"op": "press", "tag": "secbut6"},
+    {"op": "set", "tag": "finalbasis", "value": 2},
+    {"op": "set", "tag": "dicrelbasis", "value": 3},
+    {"op": "press", "tag": "secbut5"},
+    {"op": "set", "tag": "basislist", "value": 2, "callback": true},
+    {"op": "basis", "id": 2, "type": "Harmonic", "name": "harm", "boundary": "1.4142", "rows": "1", "cols": "1", "order": "2"},
+    {"op": "press", "tag": "secbut6", "error": true},
+    {"op": "set", "tag": "finalbasis", "value": 1},
+    {"op": "press", "tag": "secbut6"},
+    {"op": "set", "tag": "dicdimensions", "value": 2, "callback": true},
+    {"op": "set", "tag": "dicdimensions", "value": 1, "callback": true},
+    {"op": "set", "tag": "dicrelaxation", "value": 2, "callback": true},
+    {"op": "set", "tag": "prepCon", "value": 0},
+    {"op": "callback", "tag": "prepCoff", "fn": "cgoff"},
+    {"op": "set", "tag": "prepCon", "value": 1},
+    {"op": "callback", "tag": "prepCon", "fn": "cgon"},
+    {"op": "press", "tag": "infobut3"},
+    {"op": "press", "tag": "infobut1"},
+    {"op": "press", "tag": "secbut4"},
+    {"op": "press", "tag": "secbut8"},
+    {"op": "press", "tag": "secbut1"},
+    {"op": "press", "tag": "secbut9"},
+    {"op": "press", "tag": "rescrosssection"}
+  ]
+}

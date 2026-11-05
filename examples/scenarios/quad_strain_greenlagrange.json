@@ -1,0 +1,61 @@
+{
+ "description": "quad_strain_greenlagrange",
+ "actions": [
+  {
+   "op": "fileadd",
+   "dir": "@examples/data/quadratic",
+   "files": [
+    "quadratic_00.png",
+    "quadratic_01.png",
+    "quadratic_02.png"
+   ]
+  },
+  {
+   "op": "roi",
+   "rect": [
+    12.3,
+    10.6,
+    116.8,
+    86.2
+   ]
+  },
+  {
+   "op": "basis",
+   "id": 1,
+   "type": "B-Spline",
+   "name": "b33",
+   "boundary": "1.4142",
+   "rows": "3",
+   "cols": "3",
+   "order": "3"
+  },
+  {
+   "op": "set",
+   "tag": "prepBon",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "tag": "prepCon",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "tag": "finalbasis",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "tag": "corliveview",
+   "value": 1
+  },
+  {
+   "op": "press",
+   "tag": "corgo"
+  },
+  {
+   "op": "rescompute",
+   "straindef": "Green-Lagrange strain"
+  }
+ ]
+}

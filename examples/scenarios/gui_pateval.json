@@ -1,0 +1,15 @@
+{
+  "name": "gui_pateval",
+  "description": "Pattern evaluation (correlation length, Fourier fit, 7x7 subsets) on two frames, reusing the box, plus pattern/ACF view switching.",
+  "actions": [
+    {"op": "fileadd", "dir": "@examples/data/al", "files": ["Alu_Im.F,Orig208.BMP", "Alu_Im.G01,Orig208.BMP", "Alu_Im.G02,Orig214.BMP"]},
+    {"op": "press", "tag": "patshowACF"},
+    {"op": "queue", "kind": "selectarea", "value": [[300.4, 200.7], [701.2, 520.9]]},
+    {"op": "press", "tag": "patarea"},
+    {"op": "set", "tag": "patid", "string": "3", "callback": true},
+    {"op": "queue", "kind": "selectarea", "value": [[650.5, 480.2], [251.3, 160.6]]},
+    {"op": "press", "tag": "patarea"},
+    {"op": "press", "tag": "patshowpat"},
+    {"op": "press", "tag": "secbut2"}
+  ]
+}

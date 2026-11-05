@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+*.mat binary
+*.BMP binary
+*.bmp binary
+
+# Upstream MATLAB sources; keep GitHub language stats on the Python port.
+vendor/** linguist-vendored

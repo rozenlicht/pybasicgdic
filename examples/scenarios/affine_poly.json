@@ -1,0 +1,17 @@
+{
+  "name": "affine_poly",
+  "description": "Synthetic affine field, three frames, polynomial and B-spline bases over the default coarse-grain ladder.",
+  "actions": [
+    {"op": "fileadd", "dir": "@examples/data/affine", "files": ["affine_00.png", "affine_01.png", "affine_02.png"]},
+    {"op": "roi", "rect": [12.3, 10.6, 116.8, 86.2]},
+    {"op": "basis", "id": 1, "type": "Polynomial", "name": "poly1", "boundary": "1.4142", "rows": "1", "cols": "1", "order": "1"},
+    {"op": "basis", "id": 2, "type": "Polynomial", "name": "poly2", "boundary": "1.4142", "rows": "1", "cols": "1", "order": "2"},
+    {"op": "basis", "id": 3, "type": "B-Spline", "name": "bspl", "boundary": "1.4142", "rows": "3", "cols": "3", "order": "3"},
+    {"op": "set", "tag": "prepBbasis", "value": 1},
+    {"op": "set", "tag": "prepCbasis", "value": 2},
+    {"op": "set", "tag": "finalbasis", "value": 3},
+    {"op": "set", "tag": "corliveview", "value": 1},
+    {"op": "press", "tag": "corgo"},
+    {"op": "rescompute", "straindef": "small strain"}
+  ]
+}

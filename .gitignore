@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Test / tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local runtime output (BasicGDIC writes a defaults file into the CWD)
+/basicgdic_defaults.ini
+
+# MATLAB oracle goldens: large binary reference outputs (676 MB total,
+# incl. a 528 MB al_default.mat). Regenerate locally with MATLAB R2025b
+# (see oracle/run_bg.m) or obtain them from a release asset. Scenario
+# definitions under examples/scenarios/ are the source of truth.
+golden/*.mat
+golden/*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# Apple signing material (see packaging/SIGNING.md)
+*.p12
+*.p8

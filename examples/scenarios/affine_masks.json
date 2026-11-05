@@ -1,0 +1,231 @@
+{
+ "description": "affine_masks",
+ "actions": [
+  {
+   "op": "fileadd",
+   "dir": "@examples/data/affine",
+   "files": [
+    "affine_00.png",
+    "affine_01.png",
+    "affine_02.png"
+   ]
+  },
+  {
+   "op": "roi",
+   "rect": [
+    12.3,
+    10.6,
+    116.8,
+    86.2
+   ]
+  },
+  {
+   "op": "mask",
+   "tool": "rect",
+   "mode": "add",
+   "points": [
+    [
+     20.5,
+     15.2
+    ],
+    [
+     40.1,
+     30.7
+    ]
+   ]
+  },
+  {
+   "op": "mask",
+   "tool": "ellipse",
+   "mode": "add",
+   "points": [
+    [
+     70,
+     50
+    ],
+    [
+     80,
+     50
+    ],
+    [
+     70,
+     58
+    ]
+   ],
+   "curve": [
+    [
+     80,
+     50
+    ],
+    [
+     77,
+     55.6
+    ],
+    [
+     70,
+     58
+    ],
+    [
+     63,
+     55.6
+    ],
+    [
+     60,
+     50
+    ],
+    [
+     63,
+     44.4
+    ],
+    [
+     70,
+     42
+    ],
+    [
+     77,
+     44.4
+    ],
+    [
+     80,
+     50
+    ]
+   ]
+  },
+  {
+   "op": "mask",
+   "tool": "polygon",
+   "mode": "add",
+   "points": [
+    [
+     90,
+     20
+    ],
+    [
+     110,
+     25
+    ],
+    [
+     100,
+     40
+    ],
+    [
+     90,
+     20
+    ]
+   ]
+  },
+  {
+   "op": "mask",
+   "tool": "spot 5px",
+   "mode": "del",
+   "point": [
+    30,
+    22
+   ]
+  },
+  {
+   "op": "mask",
+   "tool": "bspline",
+   "mode": "add",
+   "points": [
+    [
+     20,
+     60
+    ],
+    [
+     40,
+     60
+    ],
+    [
+     40,
+     80
+    ],
+    [
+     20,
+     80
+    ],
+    [
+     20,
+     60
+    ]
+   ],
+   "curve": [
+    [
+     25,
+     62
+    ],
+    [
+     35,
+     62
+    ],
+    [
+     38,
+     70
+    ],
+    [
+     35,
+     78
+    ],
+    [
+     25,
+     78
+    ],
+    [
+     22,
+     70
+    ],
+    [
+     25,
+     62
+    ]
+   ]
+  },
+  {
+   "op": "mask",
+   "tool": "spot 10px",
+   "mode": "add",
+   "point": [
+    100.3,
+    70.6
+   ]
+  },
+  {
+   "op": "basis",
+   "id": 1,
+   "type": "Polynomial",
+   "name": "p2",
+   "boundary": "1.4142",
+   "rows": "1",
+   "cols": "1",
+   "order": "2"
+  },
+  {
+   "op": "set",
+   "tag": "prepBon",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "tag": "prepCon",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "tag": "finalbasis",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "tag": "corliveview",
+   "value": 1
+  },
+  {
+   "op": "press",
+   "tag": "corgo"
+  },
+  {
+   "op": "rescompute",
+   "straindef": "small strain"
+  }
+ ]
+}

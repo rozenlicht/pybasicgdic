@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: "If you use PyBasicGDIC, please cite the original BasicGDIC methods below."
+title: "PyBasicGDIC: Python port of BasicGDIC (global digital image correlation)"
+type: software
+version: "2.0.0"
+license: BSD-2-Clause
+authors:
+  - family-names: Neggers
+    given-names: Jan
+    affiliation: "Original MATLAB BasicGDIC author"
+  - family-names: Verhaegh
+    given-names: Bart
+    affiliation: "Python port"
+preferred-citation:
+  type: article
+  title: "Direct stress-strain measurements from bulged membranes using topography image correlation"
+  authors:
+    - family-names: Neggers
+      given-names: J.
+    - family-names: Hoefnagels
+      given-names: J.P.M.
+    - family-names: Hild
+      given-names: F.
+    - family-names: Roux
+      given-names: S.G.
+    - family-names: Geers
+      given-names: M.G.D.
+  journal: "Experimental Mechanics"
+  year: 2014
+  volume: "54"
+  pages: "717-727"
+  doi: "10.1007/s11340-013-9832-4"
+references:
+  - type: article
+    title: "On image gradients in digital image correlation"
+    authors:
+      - family-names: Neggers
+        given-names: J.
+      - family-names: Blaysat
+        given-names: B.
+      - family-names: Hoefnagels
+        given-names: J.P.M.
+      - family-names: Geers
+        given-names: M.G.D.
+    journal: "International Journal for Numerical Methods in Engineering"
+    year: 2015
+    doi: "10.1002/nme.4971"

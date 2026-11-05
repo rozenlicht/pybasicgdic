@@ -1,0 +1,66 @@
+{
+ "description": "affine_grad_gradfg",
+ "actions": [
+  {
+   "op": "fileadd",
+   "dir": "@examples/data/affine",
+   "files": [
+    "affine_00.png",
+    "affine_01.png",
+    "affine_02.png"
+   ]
+  },
+  {
+   "op": "roi",
+   "rect": [
+    12.3,
+    10.6,
+    116.8,
+    86.2
+   ]
+  },
+  {
+   "op": "basis",
+   "id": 1,
+   "type": "Polynomial",
+   "name": "p2",
+   "boundary": "1.4142",
+   "rows": "1",
+   "cols": "1",
+   "order": "2"
+  },
+  {
+   "op": "set",
+   "tag": "prepBon",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "tag": "prepCon",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "tag": "finalbasis",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "tag": "corliveview",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "tag": "finalgradient",
+   "value": 2
+  },
+  {
+   "op": "press",
+   "tag": "corgo"
+  },
+  {
+   "op": "rescompute",
+   "straindef": "small strain"
+  }
+ ]
+}

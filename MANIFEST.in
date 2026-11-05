@@ -1,0 +1,6 @@
+include README.md LICENSE NOTICE CITATION.cff CHANGELOG.md CONTRIBUTING.md SECURITY.md
+include pyproject.toml
+recursive-include src/basicgdic/data *.json *.ini *.png *.desktop
+recursive-include src/basicgdic/data/icons *
+global-exclude __pycache__
+global-exclude *.py[cod]

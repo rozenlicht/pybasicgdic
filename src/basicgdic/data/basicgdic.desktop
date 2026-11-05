@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=PyBasicGDIC
+GenericName=Global Digital Image Correlation
+Comment=Global digital image correlation (PyBasicGDIC)
+Exec=pybasicgdic
+Icon=pybasicgdic
+Terminal=false
+Categories=Science;Education;Graphics;
+StartupWMClass=pybasicgdic
+Keywords=DIC;GDIC;correlation;strain;

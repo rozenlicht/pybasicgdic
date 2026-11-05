@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pybasicgdic"
+version = "2.0.0"
+description = "PyBasicGDIC — Python/Qt port of BasicGDIC (global digital image correlation), originally written in MATLAB by Jan Neggers"
+readme = "README.md"
+license = "BSD-2-Clause"
+requires-python = ">=3.10"
+authors = [
+    {name = "Jan Neggers", email = "janneggers@hotmail.com"},
+    {name = "Bart Verhaegh"},
+]
+keywords = ["DIC", "GDIC", "digital-image-correlation", "strain", "Qt"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "PySide6>=6.6",
+    "h5py>=3.10",
+    "pillow>=10",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-qt", "ruff>=0.5"]
+packaging = ["pyinstaller>=6.0"]
+
+[project.scripts]
+basicgdic = "basicgdic.cli:main"
+pybasicgdic = "basicgdic.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/rozenlicht/pybasicgdic"
+Repository = "https://github.com/rozenlicht/pybasicgdic"
+Issues = "https://github.com/rozenlicht/pybasicgdic/issues"
+Changelog = "https://github.com/rozenlicht/pybasicgdic/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+basicgdic = [
+    "data/*.json",
+    "data/*.ini",
+    "data/*.png",
+    "data/*.desktop",
+    "data/icons/*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: replays MATLAB scenarios (minutes)"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 160
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]

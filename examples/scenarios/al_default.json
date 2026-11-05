@@ -1,0 +1,152 @@
+{
+ "description": "Al tensile sequence (6 frames, 1300x1030): ROI, polygon mask on the inclusion, auto initial guess, default 4-step ladder with polynomial/B-spline bases",
+ "freemem": 600000000,
+ "actions": [
+  {
+   "op": "fileadd",
+   "dir": "@examples/data/al",
+   "files": [
+    "Alu_Im.F,Orig208.BMP",
+    "Alu_Im.G01,Orig208.BMP",
+    "Alu_Im.G02,Orig214.BMP",
+    "Alu_Im.G03,Orig220.BMP",
+    "Alu_Im.G04,Orig226.BMP",
+    "Alu_Im.G05,Orig232.BMP"
+   ]
+  },
+  {
+   "op": "roi",
+   "rect": [
+    100.4,
+    90.7,
+    1200.2,
+    940.3
+   ]
+  },
+  {
+   "op": "mask",
+   "tool": "polygon",
+   "mode": "add",
+   "points": [
+    [
+     540,
+     690
+    ],
+    [
+     830,
+     680
+    ],
+    [
+     830,
+     880
+    ],
+    [
+     560,
+     890
+    ],
+    [
+     540,
+     690
+    ]
+   ]
+  },
+  {
+   "op": "press",
+   "tag": "iguessimprocess"
+  },
+  {
+   "op": "iguessaddauto",
+   "answers": [
+    "80",
+    "160",
+    "5",
+    "5",
+    "true"
+   ],
+   "rect": [
+    150.2,
+    150.6,
+    1150.3,
+    880.1
+   ]
+  },
+  {
+   "op": "basis",
+   "id": 1,
+   "type": "Polynomial",
+   "name": "poly1",
+   "boundary": "1.4142",
+   "rows": "1",
+   "cols": "1",
+   "order": "1"
+  },
+  {
+   "op": "basis",
+   "id": 2,
+   "type": "B-Spline",
+   "name": "bspl2",
+   "boundary": "1.4142",
+   "rows": "2",
+   "cols": "2",
+   "order": "2"
+  },
+  {
+   "op": "basis",
+   "id": 3,
+   "type": "B-Spline",
+   "name": "bspl4",
+   "boundary": "1.4142",
+   "rows": "4",
+   "cols": "4",
+   "order": "3"
+  },
+  {
+   "op": "basis",
+   "id": 4,
+   "type": "B-Spline",
+   "name": "bspl6",
+   "boundary": "1.4142",
+   "rows": "6",
+   "cols": "6",
+   "order": "3"
+  },
+  {
+   "op": "set",
+   "tag": "prepAon",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "tag": "prepAbasis",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "tag": "prepBbasis",
+   "value": 2
+  },
+  {
+   "op": "set",
+   "tag": "prepCbasis",
+   "value": 3
+  },
+  {
+   "op": "set",
+   "tag": "finalbasis",
+   "value": 4
+  },
+  {
+   "op": "set",
+   "tag": "corliveview",
+   "value": 1
+  },
+  {
+   "op": "press",
+   "tag": "corgo"
+  },
+  {
+   "op": "rescompute",
+   "straindef": "small strain"
+  }
+ ]
+}
