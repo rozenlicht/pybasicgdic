@@ -33,7 +33,7 @@ sign() {
         --sign "$IDENTITY" "$@" "$target"
 }
 
-echo "Signing nested code in $APP…"
+echo "Signing nested code in ${APP} ..."
 # Inside-out: dynamic libraries, shared objects and helper executables first.
 while IFS= read -r -d '' f; do
     sign "$f"
@@ -58,7 +58,7 @@ codesign -dv --verbose=4 "$APP" 2>&1 | grep -E 'Authority|TeamIdentifier|Runtime
 
 notarize() {
     local target="$1"
-    echo "Notarizing $target…"
+    echo "Notarizing ${target} ..."
     if [[ -n "${MACOS_NOTARY_PROFILE:-}" ]]; then
         xcrun notarytool submit "$target" --keychain-profile "$MACOS_NOTARY_PROFILE" --wait
     elif [[ -n "${MACOS_NOTARY_KEY_ID:-}" && -n "${MACOS_NOTARY_ISSUER:-}" && -n "${MACOS_NOTARY_KEY_PATH:-}" ]]; then
@@ -81,7 +81,7 @@ if [[ "$DMG" == "--app-only" ]]; then
 fi
 
 if [[ -n "$DMG" && -f "$DMG" ]]; then
-    echo "Signing DMG $DMG…"
+    echo "Signing DMG ${DMG} ..."
     codesign --force --timestamp --sign "$IDENTITY" "$DMG"
     if notarize "$DMG"; then
         spctl --assess --type open --context context:primary-signature --verbose=2 "$DMG" || true
