@@ -19,7 +19,11 @@ rm -f "$DMG"
 hdiutil create -volname "PyBasicGDIC" -srcfolder "$APP" -ov -format UDZO "$DMG"
 
 if [[ -n "${MACOS_SIGN_IDENTITY:-}" ]]; then
-    codesign --force --timestamp --sign "$MACOS_SIGN_IDENTITY" "$DMG"
+    keychain_args=()
+    if [[ -n "${MACOS_KEYCHAIN_PATH:-}" ]]; then
+        keychain_args=(--keychain "$MACOS_KEYCHAIN_PATH")
+    fi
+    codesign --force --timestamp "${keychain_args[@]}" --sign "$MACOS_SIGN_IDENTITY" "$DMG"
     if [[ -n "${MACOS_NOTARY_PROFILE:-}" || ( -n "${MACOS_NOTARY_KEY_ID:-}" && -n "${MACOS_NOTARY_ISSUER:-}" && -n "${MACOS_NOTARY_KEY_PATH:-}" ) ]]; then
         if [[ -n "${MACOS_NOTARY_PROFILE:-}" ]]; then
             xcrun notarytool submit "$DMG" --keychain-profile "$MACOS_NOTARY_PROFILE" --wait

@@ -29,7 +29,12 @@ fi
 
 sign() {
     local target="$1"; shift
+    local keychain_args=()
+    if [[ -n "${MACOS_KEYCHAIN_PATH:-}" ]]; then
+        keychain_args=(--keychain "$MACOS_KEYCHAIN_PATH")
+    fi
     codesign --force --options runtime --timestamp \
+        "${keychain_args[@]}" \
         --sign "$IDENTITY" "$@" "$target"
 }
 
