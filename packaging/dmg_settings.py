@@ -4,7 +4,10 @@
 import os
 import sys
 
-root = os.path.abspath(defines.get("root", os.getcwd()))
+# dmgbuild injects `defines` into this file's globals before executing it.
+options = globals().get("defines", {})
+root = os.path.abspath(options.get("root", os.getcwd()))
+
 here = os.path.join(root, "packaging")
 sys.path.insert(0, here)
 
@@ -17,7 +20,7 @@ from dmg_layout import (
     WINDOW_SIZE,
 )
 
-app = os.path.abspath(defines.get("app", os.path.join(root, "dist", "PyBasicGDIC.app")))
+app = os.path.abspath(options.get("app", os.path.join(root, "dist", "PyBasicGDIC.app")))
 app_name = os.path.basename(app)
 
 files = [app]
