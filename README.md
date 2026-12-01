@@ -25,6 +25,7 @@ Pre-built apps are attached to each
 | Platform | Artefact |
 |---|---|
 | macOS (Apple Silicon, arm64) | `PyBasicGDIC-<version>-macos-arm64.dmg` |
+| macOS (Intel, x86_64) | `PyBasicGDIC-<version>-macos-x86_64.dmg` |
 | Windows (x64) | `PyBasicGDIC-<version>-windows-x64.zip` |
 | Python wheel / sdist | `pybasicgdic-<version>.whl` / `.tar.gz` |
 
@@ -105,8 +106,8 @@ packaging/            PyInstaller spec and signing for desktop builds
 
 ## Releases
 
-Every push to `main` is tested, packaged for macOS (Apple Silicon) and
-Windows, tagged with the next patch version (e.g. `v2.0.1`), and
+Every push to `main` is tested, packaged for macOS (Apple Silicon and
+Intel) and Windows, tagged with the next patch version (e.g. `v2.0.1`), and
 published as a GitHub Release with the artefacts above. See
 [CHANGELOG.md](CHANGELOG.md).
 

@@ -6,7 +6,7 @@ labels: bug
 
 **PyBasicGDIC version** (startup dialog or release tag):
 
-**Platform** (macOS arm64 / Windows / Linux, OS version):
+**Platform** (macOS arm64 / macOS Intel / Windows / Linux, OS version):
 
 **What happened**
 

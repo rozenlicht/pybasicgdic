@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pybasicgdic"
-version = "2.1.0"
+version = "2.2.0"
 description = "PyBasicGDIC — Python/Qt port of BasicGDIC (global digital image correlation), originally written in MATLAB by Jan Neggers"
 readme = "README.md"
 license = "BSD-2-Clause"

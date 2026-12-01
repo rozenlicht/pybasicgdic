@@ -18,6 +18,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow
   MATLAB-exact `cos`/`sin` for very large arguments and was missing from
   clean installs.
 
+## [2.2.0] - 2026-12-01
+
+### Added
+- Intel Mac disk image (`macos-x86_64`), Developer ID signed and
+  notarized the same way as the Apple Silicon build.
+
 ## [2.1.0] - 2026-12-01
 
 ### Changed

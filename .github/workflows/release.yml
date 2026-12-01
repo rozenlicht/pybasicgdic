@@ -1,7 +1,7 @@
 name: Release
 
 # Every push to main: test -> stamp next patch version -> package for
-# macOS (Apple Silicon) and Windows -> tag vX.Y.Z -> GitHub Release.
+# macOS (Apple Silicon and Intel) and Windows -> tag vX.Y.Z -> GitHub Release.
 on:
   push:
     branches: [main]
@@ -72,6 +72,8 @@ jobs:
         include:
           - name: macos-arm64
             os: macos-15
+          - name: macos-x86_64
+            os: macos-15-intel
           - name: windows-x64
             os: windows-latest
     env:
@@ -84,8 +86,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: pyproject.toml
+          # No pip cache: an arm64 and an Intel Mac both report OS "macOS"
+          # and would restore each other's wheels.
 
       - name: Stamp release version into the build
         shell: bash
@@ -209,7 +211,7 @@ jobs:
             echo "Release $TAG already exists; uploading artefacts with --clobber."
             gh release upload "$TAG" release-assets/* --clobber
           else
-            NOTES="Automated release for commit $GITHUB_SHA. Artefacts: macOS (Apple Silicon) .dmg, Windows x64 .zip, Python wheel/sdist. The macOS build is Developer ID signed and notarized when signing secrets are configured; otherwise it is unsigned (first launch: right-click -> Open)."
+            NOTES="Automated release for commit $GITHUB_SHA. Artefacts: macOS Apple Silicon .dmg, macOS Intel .dmg, Windows x64 .zip, Python wheel/sdist. The macOS builds are Developer ID signed and notarized when signing secrets are configured; otherwise they are unsigned (first launch: right-click -> Open)."
             gh release create "$TAG" release-assets/* \
               --target "$GITHUB_SHA" \
               --title "PyBasicGDIC $TAG" \

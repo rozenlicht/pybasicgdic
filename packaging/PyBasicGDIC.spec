@@ -1,4 +1,4 @@
-# PyInstaller spec for PyBasicGDIC (macOS arm64 .app / Windows .exe).
+# PyInstaller spec for PyBasicGDIC (macOS .app for the host arch / Windows .exe).
 # Build from the repository root:
 #   pyinstaller packaging/PyBasicGDIC.spec --noconfirm
 # Artefacts land in dist/PyBasicGDIC/ (+ dist/PyBasicGDIC.app on macOS).
@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-VERSION = os.environ.get("PYBASICGDIC_VERSION", "2.0.0")
+VERSION = os.environ.get("PYBASICGDIC_VERSION", "2.2.0")
 
 ROOT = Path(SPECPATH).resolve().parent  # noqa: F821 - provided by PyInstaller
 SRC = ROOT / "src" / "basicgdic"

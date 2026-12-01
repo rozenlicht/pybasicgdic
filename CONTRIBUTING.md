@@ -45,6 +45,6 @@ them with `matlab_reference/scripts/make_results.m`; see
 
 ## Releases
 
-Merging to `main` automatically tests, packages (macOS arm64 + Windows),
+Merging to `main` automatically tests, packages (macOS arm64, macOS Intel, and Windows),
 bumps the patch tag, and publishes a GitHub Release. Maintainers only
 need to bump `version` in `pyproject.toml` for minor/major releases.
