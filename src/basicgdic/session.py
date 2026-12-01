@@ -12,6 +12,7 @@ import json
 import math
 import os
 import re
+import sys
 import time
 from importlib import resources
 from pathlib import Path
@@ -114,13 +115,42 @@ def load_layout():
         return json.load(fh)
 
 
+def _user_settings_dir() -> Path:
+    """Writable home for basicgdic_defaults.ini when the working directory is not."""
+    if sys.platform == "darwin":
+        path = Path.home() / "Library" / "Application Support" / "PyBasicGDIC"
+    elif os.name == "nt":
+        path = Path(os.environ.get("APPDATA") or Path.home()) / "PyBasicGDIC"
+    else:
+        path = Path(os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config")) / "pybasicgdic"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _directory_writable(directory: Path) -> bool:
+    probe = directory / f".pybasicgdic-write-{os.getpid()}"
+    try:
+        probe.write_text("")
+        probe.unlink()
+        return True
+    except OSError:
+        return False
+
+
 # ------------------------------------------------------------------ ini
 def iniread(filename="basicgdic_defaults.ini", cwd=None):
     cwd = cwd or os.getcwd()
-    path = Path(cwd) / filename
+    work = Path(cwd)
+    writable = _directory_writable(work)
+    path = work / filename
     if not path.exists():
-        # basicgdic_defaults writes the default file when it is missing
-        path.write_text(_data_path("basicgdic_defaults.ini").read_text())
+        # basicgdic_defaults writes the default file when it is missing.
+        # Finder launches the app with cwd "/", which macOS keeps read-only.
+        if not writable:
+            path = _user_settings_dir() / filename
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(_data_path("basicgdic_defaults.ini").read_text())
     ini = {}
     for raw in path.read_text().splitlines():
         if not raw.strip():
@@ -139,7 +169,7 @@ def iniread(filename="basicgdic_defaults.ini", cwd=None):
         if name.lower() == "basedir":
             value = value.replace("\\", "/")
             if not value:
-                value = cwd
+                value = cwd if writable else str(Path.home())
             elif not (value[0] == "/" or value[1:2] == ":"):
                 value = os.path.join(cwd, value)
         ini[name] = {"type": typ, "value": value}
