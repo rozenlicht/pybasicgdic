@@ -1,0 +1,95 @@
+name: Windows smoke
+
+# Launch the shipped Windows zip on a hosted runner. pull_request only,
+# so this does not push main and does not cut a new release.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: launch v2.1.0 zip
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download the v2.1.0 Windows zip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          gh release download v2.1.0 --repo rozenlicht/pybasicgdic --pattern "*-windows-x64.zip" --dir "$env:RUNNER_TEMP"
+
+      - name: Launch and screenshot
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $zip = Get-ChildItem "$env:RUNNER_TEMP\*-windows-x64.zip" | Select-Object -First 1
+          Expand-Archive $zip.FullName -DestinationPath "$env:RUNNER_TEMP\app"
+          Get-ChildItem -Recurse "$env:RUNNER_TEMP\app" | Unblock-File
+          $exe = Get-ChildItem -Recurse "$env:RUNNER_TEMP\app" -Filter PyBasicGDIC.exe | Select-Object -First 1
+          if (-not $exe) { throw "PyBasicGDIC.exe not in the zip" }
+          Write-Host "exe $($exe.FullName) ($($exe.Length) bytes)"
+
+          Add-Type @"
+          using System;
+          using System.Text;
+          using System.Runtime.InteropServices;
+          public class WinEnum {
+            public delegate bool EnumProc(IntPtr hWnd, IntPtr lParam);
+            [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc lpEnumFunc, IntPtr lParam);
+            [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
+            [DllImport("user32.dll")] public static extern int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
+          }
+          "@
+          function Show-Windows {
+            [WinEnum]::EnumWindows({
+              param($h, $l)
+              if ([WinEnum]::IsWindowVisible($h)) {
+                $sb = New-Object System.Text.StringBuilder 512
+                [void][WinEnum]::GetWindowText($h, $sb, $sb.Capacity)
+                $title = $sb.ToString()
+                if ($title) { Write-Host "window: $title" }
+              }
+              return $true
+            }, [IntPtr]::Zero) | Out-Null
+          }
+          function Save-Desktop([string]$path) {
+            Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+            $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+            $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+            Write-Host "saved $path"
+          }
+
+          $p = Start-Process -FilePath $exe.FullName -WorkingDirectory $exe.DirectoryName -PassThru
+          Start-Sleep -Seconds 10
+          $p.Refresh()
+          if ($p.HasExited) { Write-Host "EXITED early code=$($p.ExitCode)"; exit 1 }
+          Write-Host "RUNNING pid=$($p.Id) title='$($p.MainWindowTitle)' responding=$($p.Responding)"
+          Show-Windows
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\shots" | Out-Null
+          Save-Desktop "$env:RUNNER_TEMP\shots\01-launch.png"
+
+          $shell = New-Object -ComObject WScript.Shell
+          if ($shell.AppActivate($p.Id)) { $shell.SendKeys("{ENTER}") }
+          Start-Sleep -Seconds 4
+          $p.Refresh()
+          if ($p.HasExited) { Write-Host "EXITED after enter code=$($p.ExitCode)"; exit 1 }
+          Write-Host "STILL RUNNING title='$($p.MainWindowTitle)'"
+          Show-Windows
+          Save-Desktop "$env:RUNNER_TEMP\shots\02-after-enter.png"
+          Stop-Process -Id $p.Id -Force
+          Write-Host "closed cleanly"
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-smoke
+          path: ${{ runner.temp }}\shots
+          if-no-files-found: warn
