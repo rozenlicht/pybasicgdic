@@ -427,7 +427,8 @@ class SectionsMixin:
             self.set(cg[k] + "on", "Value", 1 if on else 0)
             self.set(cg[k] + "off", "Value", 0 if on else 1)
             enable = "on" if on else "off"
-        # MATLAB applies the enable state of the last step (prepC) to all four
+        # MATLAB applies the enable state of the last step (prepC) to all four.
+        # The window ignores that for a step whose On button is off.
         for k in range(4):
             for f in ("blur", "level", "improcess", "basis", "convcrit", "maxit", "gradient", "tikhpar1", "tikhpar2", "tikhsteps"):
                 self.set(cg[k] + f, "Enable", enable)
@@ -674,6 +675,7 @@ class SectionsMixin:
         Nim = len(self.D["files"])
         lo, hi = (0, Nim - 1) if lo_zero else (1, Nim)
         v = clamp_id(float(self.get(slider, "Value")), lo, hi)
+        self.set(slider, "Value", float(v))
         self.set(idtag, "String", str(v))
         self.plotres() if plot == "res" else self.notify(plot)
 
@@ -957,6 +959,10 @@ class SectionsMixin:
         self.notify("basis")
 
     def plotbasis(self, *args):
+        for sl, name in (("basissoftenslider", "basissoften"), ("basisalphaslider", "basisalpha")):
+            v = float(mround(float(self.get(sl, "Value")) * 100)) / 100
+            self.set(sl, "Value", v)
+            self.set(name, "String", num2str(v))
         self.notify("basis")
 
     def phiid(self):
@@ -976,6 +982,7 @@ class SectionsMixin:
         k = int(self.get("basislist", "Value"))
         Nphi = D["basis"][k - 1].get("Nphi")
         v = clamp_id(float(self.get("phislider", "Value")), 1, None if Nphi is None else int(Nphi))
+        self.set("phislider", "Value", float(v))
         self.set("phiid", "String", str(v))
         self.notify("basis")
 

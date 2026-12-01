@@ -208,7 +208,7 @@ def main(argv):
     old = os.getcwd()
     os.chdir(work)
     try:
-        w = MainWindow(Session(cwd=work))
+        w = MainWindow(Session(cwd=work), simple_dic=False)
         w.show()
         drv = GuiDriver(w)
         sc = json.loads((ROOT / "examples" / "scenarios" / f"{name}.json").read_text())

@@ -30,6 +30,14 @@ CITATION_DOI_EM = "10.1007/s11340-013-9832-4"
 CITATION_DOI_IJNME = "10.1002/nme.4971"
 
 SLIDER_RES = 100000
+# Plot sliders pick an integer frame, pattern, or basis function. A continuous
+# track lets the thumb travel without changing that integer.
+INDEX_SLIDERS = {"imageslider", "patslider", "phislider", "corslider", "resslider", "roislider", "iguessslider"}
+BASIS_SLIDER_LABELS = {
+    "basissoftenslider": ("Soften", "Soften the pattern, from 0 to 1"),
+    "basisalphaslider": ("Alpha", "Overlay transparency, from 0 to 1"),
+}
+_CG_FIELDS = {"blur", "level", "improcess", "basis", "convcrit", "maxit", "gradient", "tikhpar1", "tikhpar2", "tikhsteps"}
 PLOT_EVENTS = {
     "files": "files",
     "pattern": "pattern",
@@ -118,14 +126,19 @@ class WaitBar(QtWidgets.QWidget):
 
 
 class MainWindow(QtWidgets.QWidget):
-    def __init__(self, session: Session | None = None):
+    def __init__(self, session: Session | None = None, *, simple_dic: bool = True):
         super().__init__()
         self.s = session or Session()
         L = self.s.layout
         fig = L["figure"]
         self.W, self.H = int(fig["position"][2]), int(fig["position"][3])
+        self._fitting = False
         self.setWindowTitle(f"PyBasicGDIC {__version__}")
-        self.setFixedSize(self.W, self.H)
+        self.setWindowFlag(QtCore.Qt.WindowMinMaxButtonsHint, True)
+        self.setWindowFlag(QtCore.Qt.WindowCloseButtonHint, True)
+        self.setWindowFlag(QtCore.Qt.WindowFullscreenButtonHint, True)
+        self.setMinimumSize(720, 420)
+        self.resize(self.W, self.H)
         apply_app_icon(QtWidgets.QApplication.instance(), self)
         self.colors = L["color"]
         self.setAutoFillBackground(True)
@@ -144,6 +157,11 @@ class MainWindow(QtWidgets.QWidget):
         self.untagged = []
         self._busy_depth = 0
         self._dirty = False
+        self._slider_pending = None
+        self._slider_timer = QtCore.QTimer(self)
+        self._slider_timer.setSingleShot(True)
+        self._slider_timer.setInterval(40)
+        self._slider_timer.timeout.connect(self._flush_slider)
 
         self._build_panels(L)
         self._build_canvases(L)
@@ -164,7 +182,14 @@ class MainWindow(QtWidgets.QWidget):
         for k in range(1, 10):
             sc = QtGui.QShortcut(QtGui.QKeySequence(f"Ctrl+{k}"), self)
             sc.activated.connect(lambda k=k: self._run(self.s.keypress, str(k), "control"))
+        QtGui.QShortcut(QtGui.QKeySequence.FullScreen, self).activated.connect(self._toggle_full_screen)
+        # Steps 1 and 2 start off so the DIC page opens on the final step only.
+        # Scenario replays pass simple_dic=False and keep the MATLAB defaults.
+        if simple_dic:
+            self.s.cgoff(1)
+            self.s.cgoff(2)
         self._apply_all()
+        self._fit_layout()
 
     # ---------------------------------------------------------------- geometry
     def _rect(self, pixel):
@@ -172,15 +197,26 @@ class MainWindow(QtWidgets.QWidget):
         return QtCore.QRect(int(round(x)), int(round(self.H - y - h)), max(1, int(round(w))), max(1, int(round(h))))
 
     def _place(self, widget, pixel):
-        widget.setGeometry(self._rect(pixel))
+        self._place_rect(widget, self._rect(pixel))
+
+    def _place_rect(self, widget, rect):
+        widget.setProperty("home_rect", QtCore.QRect(rect))
+        widget.setGeometry(rect)
+
+    def _style_panel(self, box, scale):
+        pt = float(box.property("home_title_pt") or 10)
+        bg = box.property("home_bg_css") or _css(self.colors["bg"])
+        box.setStyleSheet(
+            f"QGroupBox {{ background: {bg}; border: 1px solid #999; margin-top: {max(7, int(round(7 * scale)))}px; font-size: {max(6, pt):.1f}pt; }}"
+            "QGroupBox::title { subcontrol-origin: margin; left: 8px; padding: 0 3px; }"
+        )
 
     def _build_panels(self, L):
         for o in reversed([o for o in L["objects"] if o["type"] == "uipanel"]):
             box = QtWidgets.QGroupBox(o.get("title") or "", self)
-            box.setStyleSheet(
-                f"QGroupBox {{ background: {_css(o.get('bg', self.colors['bg']))}; border: 1px solid #999; margin-top: 7px; font-size: {int(o.get('fontsize') or 10)}pt; }}"
-                "QGroupBox::title { subcontrol-origin: margin; left: 8px; padding: 0 3px; }"
-            )
+            box.setProperty("home_title_pt", float(o.get("fontsize") or 10))
+            box.setProperty("home_bg_css", _css(o.get("bg", self.colors["bg"])))
+            self._style_panel(box, 1.0)
             self._place(box, o["pixel"])
             self.panels[o["tag"]] = box
 
@@ -220,11 +256,31 @@ class MainWindow(QtWidgets.QWidget):
                 k = counters.get(tag, 0)
                 counters[tag] = k + 1
                 w.setProperty("bg_k", k)
+                w.setProperty("bg_tag", tag)
                 self.widgets.setdefault(tag, []).append(w)
+                self._label_basis_slider(tag, o, w)
             else:
                 self.untagged.append((w, o))
             w.setProperty("bg_parent", o["parent"])
             w.raise_()
+
+    def _label_basis_slider(self, tag, o, slider):
+        spec = BASIS_SLIDER_LABELS.get(tag)
+        if spec is None:
+            return
+        text, tip = spec
+        rect = self._rect(o["pixel"])
+        label_w = 58
+        lab = QtWidgets.QLabel(text, self)
+        lab.setFont(self._font(o))
+        lab.setAlignment(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+        lab.setToolTip(tip)
+        self._place_rect(lab, QtCore.QRect(rect.x(), rect.y(), label_w, rect.height()))
+        gap = 4
+        self._place_rect(slider, QtCore.QRect(rect.x() + label_w + gap, rect.y(), max(40, rect.width() - label_w - gap), rect.height()))
+        lab.setProperty("bg_parent", o["parent"])
+        lab.raise_()
+        self.untagged.append((lab, o))
 
     def _font(self, o):
         f = QtGui.QFont(o.get("fontname") or "Helvetica")
@@ -269,14 +325,24 @@ class MainWindow(QtWidgets.QWidget):
             w.itemSelectionChanged.connect(lambda t=tag, ww=w: self._listbox(t, ww))
         elif st == "slider":
             w = QtWidgets.QSlider(QtCore.Qt.Horizontal, self)
-            w.setRange(0, SLIDER_RES)
-            w.sliderReleased.connect(lambda t=tag, ww=w: self._slider(t, ww))
-            w.actionTriggered.connect(lambda a, t=tag, ww=w: self._slider_action(t, ww, a))
+            if tag in INDEX_SLIDERS:
+                w.setProperty("index_slider", True)
+                w.setRange(0, 1)
+                w.valueChanged.connect(lambda _v, t=tag, ww=w: self._slider(t, ww))
+            else:
+                w.setRange(0, SLIDER_RES)
+                w.valueChanged.connect(lambda _v, t=tag, ww=w: self._queue_slider(t, ww))
+                w.sliderReleased.connect(self._flush_slider)
         else:
             return None
         w.setFont(self._font(o))
-        if o.get("tooltip"):
-            w.setToolTip(o["tooltip"])
+        tip = o.get("tooltip") or ""
+        if tag in BASIS_SLIDER_LABELS:
+            tip = BASIS_SLIDER_LABELS[tag][1]
+        elif tag in ("basissoften", "basisalpha"):
+            tip = BASIS_SLIDER_LABELS["basissoftenslider" if tag == "basissoften" else "basisalphaslider"][1]
+        if tip:
+            w.setToolTip(tip)
         w.setProperty("style_name", st)
         w.setProperty("halign", o.get("halign") or "center")
         w.setProperty("fg", list(o.get("fg") or [0, 0, 0]))
@@ -351,24 +417,23 @@ class MainWindow(QtWidgets.QWidget):
                     mx = float(c.get("Max", 1)) if c else 1.0
                     w.setChecked(bool(np.ravel(value)[0] == mx) if value is not None and np.size(value) else False)
                 elif st == "slider" and c is not None:
-                    mn, mx = float(c.get("Min") or 0), float(c.get("Max") or 1)
-                    v = float(np.ravel(value)[0]) if np.size(value) else mn
-                    w.setValue(int(round((v - mn) / (mx - mn) * SLIDER_RES)) if mx > mn else 0)
+                    self._show_slider_value(w, c, value)
             elif prop in ("Min", "Max") and st == "listbox" and c is not None:
                 multi = float(c.get("Max") or 0) - float(c.get("Min") or 0) > 1
                 w.setSelectionMode(QtWidgets.QAbstractItemView.ExtendedSelection if multi else QtWidgets.QAbstractItemView.SingleSelection)
             elif prop in ("Min", "Max", "SliderStep") and st == "slider" and c is not None:
-                ss = np.ravel(c.get("SliderStep") or [0.01, 0.1])
-                w.setSingleStep(max(1, int(round(ss[0] * SLIDER_RES))))
-                w.setPageStep(max(1, int(round(ss[1] * SLIDER_RES))))
+                self._show_slider_range(w, c)
                 self._apply_widget(w, "Value", c.get("Value"), c)
             elif prop == "Enable":
                 en = str(value or "on").lower()
+                if self._cg_step_off(w.property("bg_tag") or ""):
+                    en = "off"
                 if isinstance(w, (QtWidgets.QLineEdit, QtWidgets.QPlainTextEdit)):
                     w.setEnabled(en != "off")
                     w.setReadOnly(en == "inactive")
                 else:
                     w.setEnabled(en == "on" or (en == "inactive" and st == "text"))
+                self._sync_disabled_look(w, en)
             elif prop == "BackgroundColor" and value is not None:
                 fg = _css(w.property("fg") or [0, 0, 0])
                 bg = _css(value)
@@ -454,19 +519,93 @@ class MainWindow(QtWidgets.QWidget):
         k = self._store(tag, w, "Value", sel[0] if len(sel) == 1 else sel)
         self._run(self.s.press, tag, k)
 
+    def _slider_limits(self, c):
+        mn = float(c.get("Min") or 0)
+        mx = c.get("Max")
+        mx = float(mx) if mx is not None else 1.0
+        return mn, mx
+
+    def _show_slider_range(self, w, c):
+        mn, mx = self._slider_limits(c)
+        if w.property("index_slider"):
+            lo, hi = int(round(mn)), int(round(mx))
+            if hi < lo:
+                hi = lo
+            w.setRange(lo, hi)
+            w.setSingleStep(1)
+            w.setPageStep(max(1, (hi - lo) // 10))
+        else:
+            w.setRange(0, SLIDER_RES)
+            ss = np.ravel(c.get("SliderStep") or [0.01, 0.1])
+            w.setSingleStep(max(1, int(round(float(ss[0]) * SLIDER_RES))))
+            w.setPageStep(max(1, int(round(float(ss[1]) * SLIDER_RES))))
+
+    def _show_slider_value(self, w, c, value):
+        mn, mx = self._slider_limits(c)
+        v = float(np.ravel(value)[0]) if value is not None and np.size(value) else mn
+        if w.property("index_slider"):
+            if w.maximum() < w.minimum():
+                self._show_slider_range(w, c)
+            w.setValue(int(min(w.maximum(), max(w.minimum(), round(v)))))
+        elif mx <= mn:
+            w.setValue(0)
+        else:
+            v = min(mx, max(mn, v))
+            w.setValue(int(round((v - mn) / (mx - mn) * SLIDER_RES)))
+
+    def _sync_disabled_look(self, w, en):
+        """macOS Qt leaves a disabled line edit or combo white, so paint those gray."""
+        if isinstance(w, QtWidgets.QLineEdit):
+            kind = "QLineEdit"
+        elif isinstance(w, QtWidgets.QPlainTextEdit):
+            kind = "QPlainTextEdit"
+        elif isinstance(w, QtWidgets.QComboBox):
+            kind = "QComboBox"
+        else:
+            return
+        if en == "off":
+            w.setStyleSheet(
+                f"{kind}:disabled {{ background-color: #d5d5d5; color: #666666; }}"
+                + (f"{kind}::drop-down:disabled {{ background-color: #d5d5d5; }}" if kind == "QComboBox" else "")
+            )
+        elif not w.styleSheet():
+            return
+        else:
+            w.setStyleSheet("")
+
+    def _cg_step_off(self, tag):
+        """A coarse-grain field stays gray while its step's On button is off."""
+        for prefix in ("prepA", "prepB", "prepC"):
+            if tag.startswith(prefix) and tag[len(prefix):] in _CG_FIELDS:
+                try:
+                    return float(np.ravel(self.s.get(prefix + "on", "Value"))[0]) != 1.0
+                except (TypeError, ValueError):
+                    return False
+        return False
+
     def _slider_value(self, tag, w):
         c = self.s.ui[tag][int(w.property("bg_k") or 0)]
-        mn, mx = float(c.get("Min") or 0), float(c.get("Max") or 1)
-        return mn + (mx - mn) * w.sliderPosition() / SLIDER_RES
+        if w.property("index_slider"):
+            return float(w.value())
+        mn, mx = self._slider_limits(c)
+        if mx <= mn:
+            return mn
+        return mn + (mx - mn) * w.value() / SLIDER_RES
+
+    def _queue_slider(self, tag, w):
+        self._slider_pending = (tag, w)
+        self._slider_timer.start()
+
+    def _flush_slider(self):
+        self._slider_timer.stop()
+        pending = self._slider_pending
+        self._slider_pending = None
+        if pending:
+            self._slider(*pending)
 
     def _slider(self, tag, w):
         k = self._store(tag, w, "Value", self._slider_value(tag, w))
         self._run(self.s.press, tag, k)
-
-    def _slider_action(self, tag, w, action):
-        if action == QtWidgets.QAbstractSlider.SliderMove:
-            return
-        QtCore.QTimer.singleShot(0, lambda: self._slider(tag, w))
 
     def _run(self, fn, *args):
         try:
@@ -613,6 +752,43 @@ class MainWindow(QtWidgets.QWidget):
             self._run(self.s.keypress, key, mod)
         else:
             super().keyPressEvent(ev)
+
+    def resizeEvent(self, ev):
+        super().resizeEvent(ev)
+        self._fit_layout()
+
+    def _toggle_full_screen(self):
+        if self.isFullScreen():
+            self.showNormal()
+        else:
+            self.showFullScreen()
+
+    def _fit_layout(self):
+        if self._fitting or not hasattr(self, "panels") or self.W <= 0 or self.H <= 0 or self.width() <= 0 or self.height() <= 0:
+            return
+        self._fitting = True
+        try:
+            scale = min(self.width() / self.W, self.height() / self.H)
+            if scale <= 0:
+                return
+            ox = (self.width() - self.W * scale) / 2
+            oy = (self.height() - self.H * scale) / 2
+            for w in self.findChildren(QtWidgets.QWidget):
+                home = w.property("home_rect")
+                if not isinstance(home, QtCore.QRect):
+                    continue
+                w.setGeometry(
+                    int(round(ox + home.x() * scale)),
+                    int(round(oy + home.y() * scale)),
+                    max(1, int(round(home.width() * scale))),
+                    max(1, int(round(home.height() * scale))),
+                )
+            for box in self.panels.values():
+                self._style_panel(box, scale)
+            for canvas in self.canvases.values():
+                canvas.draw_idle()
+        finally:
+            self._fitting = False
 
     def closeEvent(self, ev):
         while self._busy_depth > 0:

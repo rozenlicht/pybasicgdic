@@ -87,6 +87,63 @@ def test_selectarea_shapes_follow_selectarea_m(window):
     assert sel.closed and sel.phi.shape == (49, 4)
 
 
+def test_window_can_grow_and_go_full_screen(window):
+    assert window.minimumWidth() < 1200
+    assert window.maximumWidth() > 1200
+    assert window.size().width() == 1200 and window.size().height() == 700
+    button = window.widgets["secbut1"][0]
+    home = button.property("home_rect")
+    window.resize(1500, 900)
+    QtWidgets.QApplication.processEvents()
+    assert button.geometry().width() > home.width()
+    window.showFullScreen()
+    assert window.isFullScreen()
+    window.showNormal()
+    assert not window.isFullScreen()
+
+
+def test_index_slider_changes_the_frame(window):
+    slider = window.widgets["imageslider"][0]
+    assert slider.property("index_slider")
+    assert slider.maximum() > slider.minimum()
+    slider.setValue(slider.maximum())
+    QtWidgets.QApplication.processEvents()
+    assert window.s.get("imageslider", "Value") == slider.maximum()
+
+
+def test_basis_sliders_are_labelled(window):
+    window.widgets["secbut5"][0].click()
+    QtWidgets.QApplication.processEvents()
+    labels = [w for w in window.findChildren(QtWidgets.QLabel) if w.text() in ("Soften", "Alpha")]
+    assert {w.text() for w in labels} == {"Soften", "Alpha"}
+    assert all(w.isVisible() for w in labels)
+    assert "Soften" in window.widgets["basissoftenslider"][0].toolTip()
+    assert "transparency" in window.widgets["basisalphaslider"][0].toolTip()
+    slider = window.widgets["basisalphaslider"][0]
+    slider.setValue(slider.maximum() // 2)
+    window._flush_slider()
+    assert window.s.get("basisalpha", "String") == "0.5"
+
+
+def test_dic_steps_one_and_two_start_off_and_stay_off(window):
+    s = window.s
+    assert s.get("prepAon", "Value") == 0
+    assert s.get("prepBon", "Value") == 0
+    assert s.get("prepCon", "Value") == 1
+    assert not window.widgets["prepAblur"][0].isEnabled()
+    assert not window.widgets["prepBlevel"][0].isEnabled()
+    assert window.widgets["prepCblur"][0].isEnabled()
+    assert window.widgets["finalblur"][0].isEnabled()
+    s.busy(True)
+    s.busy(False)
+    assert s.get("prepAon", "Value") == 0
+    assert not window.widgets["prepAblur"][0].isEnabled()
+    assert "background-color" in window.widgets["prepAblur"][0].styleSheet()
+    assert not window.widgets["prepBblur"][0].isEnabled()
+    assert window.widgets["prepCblur"][0].isEnabled()
+    assert window.widgets["prepCblur"][0].styleSheet() == ""
+
+
 @pytest.mark.slow
 @pytest.mark.parametrize("name", ["affine_poly", "gui_files", "gui_saveload", "trans_iguess_tools"])
 def test_widget_driven_session_matches_matlab(app, name):

@@ -18,6 +18,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow
   MATLAB-exact `cos`/`sin` for very large arguments and was missing from
   clean installs.
 
+## [2.1.0] - 2026-12-01
+
+### Changed
+- The window can be resized and shown full screen. Fonts stay at their
+  design size, so the extra pixels go to the plots and controls.
+- DIC steps 1 and 2 start off. Their fields stay disabled after a
+  correlation, and they are drawn gray.
+- The basis soften and alpha sliders are labelled.
+
+### Fixed
+- The slider under a plot updates the frame or basis function as the
+  thumb moves.
+
 ## [2.0.0] - 2026-10-21
 
 ### Added
