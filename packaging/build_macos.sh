@@ -15,8 +15,11 @@ DMG="dist/PyBasicGDIC-${VERSION}-macos-arm64.dmg"
 # Sign the app before packaging so the DMG contains the signed bundle.
 bash packaging/sign_macos.sh "$APP" --app-only
 
+python3 -m pip install 'dmgbuild>=1.6'
+python3 packaging/make_dmg_background.py
+
 rm -f "$DMG"
-hdiutil create -volname "PyBasicGDIC" -srcfolder "$APP" -ov -format UDZO "$DMG"
+dmgbuild -s packaging/dmg_settings.py -D app="$APP" -D root="$(pwd)" "PyBasicGDIC" "$DMG"
 
 if [[ -n "${MACOS_SIGN_IDENTITY:-}" ]]; then
     keychain_args=()
