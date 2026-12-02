@@ -18,6 +18,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow
   MATLAB-exact `cos`/`sin` for very large arguments and was missing from
   clean installs.
 
+## [2.3.2] - 2026-12-02
+
+### Fixed
+- Positioning a mask, a region, or an initial-guess point shows a crosshair.
+  The waiting cursor comes back once the click is finished.
+- Open dialogs list every file of that type. A saved state no longer has to
+  be named basicgdic.mat, and a mask, guess, or basis no longer has to use
+  the default file name.
+
 ## [2.3.1] - 2026-12-02
 
 ### Fixed

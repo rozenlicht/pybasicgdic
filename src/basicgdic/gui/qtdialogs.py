@@ -16,6 +16,25 @@ from ..fdlibm import cos as mlcos, sin as mlsin
 from ..mlcompat import mlinspace
 
 
+def _push_cursor(cursor):
+    """Show this cursor even while busy() has a wait cursor pushed underneath."""
+    app = QtWidgets.QApplication.instance()
+    if app is not None:
+        app.setOverrideCursor(cursor)
+
+
+def _pop_cursor():
+    app = QtWidgets.QApplication.instance()
+    if app is not None:
+        app.restoreOverrideCursor()
+
+
+def _use_cursor(cursor):
+    app = QtWidgets.QApplication.instance()
+    if app is not None and app.overrideCursor() is not None:
+        app.changeOverrideCursor(cursor)
+
+
 def _lines(v):
     if v is None:
         return []
@@ -30,6 +49,26 @@ def _filters(filters):
         pats = " ".join(pat.split(";"))
         out.append(f"{desc or pat} ({pats})")
     return ";;".join(out)
+
+
+def _open_dialog(filters, basedir):
+    """Where the open dialog starts, and which names it lists.
+
+    A filter with no wildcard is a suggested file (basicgdic.mat), not the
+    only name that may be opened. The list then shows every file of that type.
+    """
+    start = basedir or os.getcwd()
+    names = [f[0] for f in filters]
+    if len(names) == 1 and "*" not in names[0]:
+        start = os.path.join(start, names[0])
+        ext = os.path.splitext(names[0])[1]
+        if ext:
+            filt = f"{ext[1:].upper()} files (*{ext} *{ext.upper()});;All Files (*)"
+        else:
+            filt = "All Files (*)"
+    else:
+        filt = _filters(filters)
+    return start, filt
 
 
 class _ListDialog(QtWidgets.QDialog):
@@ -123,13 +162,7 @@ class QtDialogs:
 
     # ---------------------------------------------------------------- files
     def uigetfile(self, filters, title, basedir, multiselect=False):
-        start = basedir or os.getcwd()
-        names = [f[0] for f in filters]
-        if len(names) == 1 and "*" not in names[0]:
-            start = os.path.join(start, names[0])
-            filt = f"{names[0]} ({names[0]});;All Files (*)"
-        else:
-            filt = _filters(filters)
+        start, filt = _open_dialog(filters, basedir)
         if multiselect:
             files, _ = QtWidgets.QFileDialog.getOpenFileNames(self.window, title, start, filt)
             if not files:
@@ -207,8 +240,12 @@ class _Picker(QtCore.QObject):
         kid = canvas.mpl_connect("key_press_event", self._key)
         old = canvas.cursor()
         canvas.setCursor(QtCore.Qt.CrossCursor)
-        self.loop.exec()
-        canvas.setCursor(old)
+        _push_cursor(QtCore.Qt.CrossCursor)
+        try:
+            self.loop.exec()
+        finally:
+            _pop_cursor()
+            canvas.setCursor(old)
         canvas.mpl_disconnect(cid)
         canvas.mpl_disconnect(kid)
         return self.pts
@@ -415,8 +452,12 @@ class SelectArea(QtCore.QObject):
         canvas.setFocus()
         old = canvas.cursor()
         canvas.setCursor(QtCore.Qt.CrossCursor)
-        self.loop.exec()
-        canvas.setCursor(old)
+        _push_cursor(QtCore.Qt.CrossCursor)
+        try:
+            self.loop.exec()
+        finally:
+            _pop_cursor()
+            canvas.setCursor(old)
         for c in cids:
             canvas.mpl_disconnect(c)
         for h in (self.h1, self.h2, self.h3, self.h4):
@@ -456,7 +497,9 @@ class SelectArea(QtCore.QObject):
     def _move(self, ev):
         canvas = self.ax.figure.canvas
         if self.current is None:
-            canvas.setCursor(QtCore.Qt.SizeAllCursor if self._hit(ev) is not None else QtCore.Qt.CrossCursor)
+            cursor = QtCore.Qt.SizeAllCursor if self._hit(ev) is not None else QtCore.Qt.CrossCursor
+            canvas.setCursor(cursor)
+            _use_cursor(cursor)
             return
         if ev.inaxes is not self.ax or ev.xdata is None:
             return

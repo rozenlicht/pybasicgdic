@@ -65,6 +65,61 @@ def test_section_buttons_switch_panels(window):
         assert not any(window.panels[f"figpan{j}"].isVisible() for j in others)
 
 
+def test_open_dialog_lists_every_mat_file():
+    from basicgdic.gui.qtdialogs import _open_dialog
+
+    start, filt = _open_dialog([("basicgdic.mat", "")], "/data/run")
+    assert start == os.path.join("/data/run", "basicgdic.mat")
+    assert filt.startswith("MAT files (*.mat *.MAT)")
+    assert "All Files (*)" in filt
+    assert "basicgdic.mat (" not in filt
+
+    _, images = _open_dialog([("*.bmp;*.jpg", "All Image Files")], "/data")
+    assert images == "All Image Files (*.bmp *.jpg)"
+
+
+def test_a_click_uses_a_crosshair_instead_of_the_wait_cursor(window):
+    from PySide6 import QtCore
+
+    from basicgdic.gui.qtdialogs import SelectArea, _Picker
+
+    app = QtWidgets.QApplication.instance()
+    app.setOverrideCursor(QtCore.Qt.WaitCursor)
+    ax = window.axes["axes3"]
+    ax.set_xlim(0, 100)
+    ax.set_ylim(100, 0)
+    try:
+        picker = _Picker(window, ax, 1)
+        seen = {}
+
+        def grab_picker():
+            seen["picker"] = app.overrideCursor().shape()
+            picker.loop.quit()
+
+        QtCore.QTimer.singleShot(0, grab_picker)
+        picker.run()
+        assert seen["picker"] == QtCore.Qt.CursorShape.CrossCursor
+        assert app.overrideCursor().shape() == QtCore.Qt.CursorShape.WaitCursor
+
+        sel = SelectArea(window, ax, np.array([[10.0, 20.0], [30.0, 60.0]]), "rect")
+
+        def grab_area():
+            seen["area"] = app.overrideCursor().shape()
+            # The centre handle of the rectangle is a point you can drag.
+            sel._move(type("E", (), {"inaxes": ax, "xdata": float(sel.B[0, 0]), "ydata": float(sel.B[0, 1])})())
+            seen["handle"] = app.overrideCursor().shape()
+            sel.loop.quit()
+
+        QtCore.QTimer.singleShot(0, grab_area)
+        sel.run()
+        assert seen["area"] == QtCore.Qt.CursorShape.CrossCursor
+        assert seen["handle"] == QtCore.Qt.CursorShape.SizeAllCursor
+        assert app.overrideCursor().shape() == QtCore.Qt.CursorShape.WaitCursor
+    finally:
+        while app.overrideCursor() is not None:
+            app.restoreOverrideCursor()
+
+
 def test_selectarea_shapes_follow_selectarea_m(window):
     from basicgdic.gui.qtdialogs import SelectArea
 
