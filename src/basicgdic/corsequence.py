@@ -14,6 +14,10 @@ from .mlcompat import SplineInterp2, colvec, interp2_linear, mround
 from .status import appendinfo, appendstatus
 
 CGSTR = ["prepA", "prepB", "prepC", "final"]
+IGUESS_SPAN_NOTE = (
+    "The guess does not span this basis, so that polynomial is only a smooth start. "
+    "The correlation still runs."
+)
 
 
 def _num(s):
@@ -439,13 +443,20 @@ def corsequence(ctx):
             if pstr[0]:
                 s = f"iguess: too few initial guess points, interpolating (Ux,Uy) with a {pstr[0]} order polynomial"
                 gui["stat"] = appendstatus(gui["stat"], s)
+                corstatus_push(s)
                 if headless:
                     ctx.headless(s)
             if pstr[1]:
                 s = f"iguess: too few initial guess points, interpolating (Uz) with a {pstr[1]} order polynomial"
                 gui["stat"] = appendstatus(gui["stat"], s)
+                corstatus_push(s)
                 if headless:
                     ctx.headless(s)
+            if pstr[0] or pstr[1]:
+                gui["stat"] = appendstatus(gui["stat"], IGUESS_SPAN_NOTE)
+                corstatus_push(IGUESS_SPAN_NOTE)
+                if headless:
+                    ctx.headless(IGUESS_SPAN_NOTE)
 
             if ctx.stopped():
                 corstatus_push("coarse grain step stopped")

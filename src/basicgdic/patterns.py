@@ -67,7 +67,9 @@ def correlationlength2d(f, th=1 / np.exp(1)):
     T, R = np.meshgrid(theta, r)
     X = R * mlcos(T)
     Y = R * mlsin(T)
-    Z = SplineInterp2(ax, ay, acfs)(X, Y, np.nan)
+    # interp2(..., 'spline') with no extrapval extrapolates. NaN off the
+    # grid makes the radial sample points non-finite and aborts evaluation.
+    Z = SplineInterp2(ax, ay, acfs)(X, Y, None)
     Z = 0.5 * (Z[:, :Ntheta] + Z[:, Ntheta : 2 * Ntheta])
     R = R[:, :Ntheta]
     theta = theta[:Ntheta]

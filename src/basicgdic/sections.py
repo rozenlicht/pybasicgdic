@@ -12,11 +12,17 @@ import numpy as np
 
 from . import matio
 from .basis import phibuild
+from .dialogs import SelectionCancelled
 from .mlcompat import mlinspace, mround, num2str
 from .patterns import correlationlength2d, fourier
 from .status import appendinfo, appendstatus
 
 NEEDS_FILES = ["This action requires loaded images,", "load images in section 1"]
+PATTERN_TIMEOUT_S = 120
+
+
+class JobStopped(Exception):
+    """Pattern evaluation was cancelled or ran past its time limit."""
 
 WAITHANDLES = [
     "secbut8",
@@ -548,8 +554,10 @@ class SectionsMixin:
 
     def keypress(self, key, modifier=None):
         if key == "escape":
-            print("unlocking")
-            self.busy(False)
+            self._cancel = True
+            if not self._job:
+                print("unlocking")
+                self.busy(False)
         if modifier == "control" and key in "123456789" and len(key) == 1:
             self.secbutton(int(key))
         if key in ("leftarrow", "downarrow"):
@@ -715,13 +723,49 @@ class SectionsMixin:
         self.D["gui"]["activepatview"] = 2
 
     def pateval(self):
-        D = self.D
-        if "files" not in D:
+        if "files" not in self.D:
             self.msgdlg(NEEDS_FILES)
             return
+        self._cancel = False
+        self._job = True
+        self.busy(True)
+        try:
+            self._pateval_work()
+        except SelectionCancelled:
+            self.D["gui"]["stat"] = appendstatus(self.D["gui"]["stat"], "[2] Pattern evaluation cancelled")
+        except JobStopped as err:
+            self.D["gui"]["stat"] = appendstatus(self.D["gui"]["stat"], f"[2] {err}")
+            self.msgdlg(str(err))
+        except Exception as err:
+            self.msgdlg(["Pattern evaluation failed", str(err)])
+        finally:
+            # The packaged app has no console. An error after busy(True)
+            # used to leave the wait cursor and the controls disabled.
+            self._job = False
+            self._cancel = False
+            self.busy(False)
+            self.waitbar(None, None)
+
+    def _pattern_pace(self, started, done, total):
+        """Paint the waitbar and stop when Escape or the time limit asks us to.
+
+        Checks run between facets. The facet already in progress finishes first.
+        """
+        if total:
+            self.waitbar(done / total, f"Evaluating pattern {done}/{total} - Esc to stop")
+        else:
+            self.waitbar(0.0, "Evaluating pattern - Esc to stop")
+        if self._cancel:
+            raise JobStopped("Pattern evaluation stopped.")
+        limit = float(getattr(self, "pattern_timeout", PATTERN_TIMEOUT_S))
+        if time.perf_counter() - started > limit:
+            shown = int(limit) if limit >= 1 else PATTERN_TIMEOUT_S
+            raise JobStopped(f"Pattern evaluation stopped after {shown} seconds.")
+
+    def _pateval_work(self):
+        D = self.D
         pateval = D.get("pateval", [])
         pateval = [dict(p) for p in matio.as_struct_list(pateval)]
-        self.busy(True)
         D["gui"]["stat"] = appendstatus(D["gui"]["stat"], "[2] Pattern evaluation started")
         id_ = check_index(str2double(self.get("patid", "String")), len(D["files"]))
         A = np.asarray(D["files"][id_ - 1]["image"], float)
@@ -743,7 +787,7 @@ class SectionsMixin:
             rect = np.array([[r[0], r[2]], [r[1], r[3]]])
         else:
             rect = np.array([[0.1 * m, 0.1 * n], [0.9 * m, 0.9 * n]])
-        self.dialogs.set_hint("position the rectangle, confirm with a doubleclick")
+        self.dialogs.set_hint("position the rectangle, confirm with a doubleclick, Esc cancels")
         try:
             position, _ = self.dialogs.selectarea(rect, "rect")
         finally:
@@ -766,6 +810,8 @@ class SectionsMixin:
         imrange = a.max() - a.min()
         immean = np.mean(a)
         th = 0.5
+        started = time.perf_counter()
+        self._pattern_pace(started, 0, 0)
         zeta, theta, acf = correlationlength2d(A, th)
         order = 10
         _, zeta = fourier(theta, zeta, order)
@@ -779,9 +825,10 @@ class SectionsMixin:
         T = np.zeros((60, Nsub * Nsub))
         sub = {k: np.zeros(Nsub * Nsub) for k in ("xc", "yc", "zeta", "std", "mean")}
         cnt = 0
-        self.waitbar(None, None)
+        nsub2 = Nsub * Nsub
         for kn in range(Nsub):
             for km in range(Nsub):
+                self._pattern_pace(started, cnt, nsub2)
                 r = slice(In[kn] - 1, In[kn + 1])
                 q = slice(Im[km] - 1, Im[km + 1])
                 Asub, Xsub, Ysub = A[r, q], X[r, q], Y[r, q]
@@ -793,7 +840,6 @@ class SectionsMixin:
                 sub["std"][cnt] = np.std(Asub.ravel(order="F"), ddof=1)
                 sub["mean"][cnt] = np.mean(Asub.ravel(order="F"))
                 cnt += 1
-            self.waitbar(cnt / (Nsub * Nsub), None)
         sub["Z"] = Z
         sub["T"] = T
         entry = {
@@ -833,9 +879,7 @@ class SectionsMixin:
             ],
         )
         self.set("secind2", "BackgroundColor", c["on"])
-        self.busy(False)
         D["gui"]["stat"] = appendstatus(D["gui"]["stat"], "[2] Pattern evaluation done")
-        self.waitbar(None, None)
         self.notify("pattern")
 
     # ============================================================== save/load

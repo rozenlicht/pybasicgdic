@@ -21,6 +21,10 @@ class DialogQueueEmpty(RuntimeError):
     pass
 
 
+class SelectionCancelled(Exception):
+    """The user pressed Escape while positioning a selectarea shape."""
+
+
 class ScriptedDialogs:
     def __init__(self):
         self.queue = defaultdict(deque)

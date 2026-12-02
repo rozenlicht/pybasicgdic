@@ -18,6 +18,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow
   MATLAB-exact `cos`/`sin` for very large arguments and was missing from
   clean installs.
 
+## [2.3.0] - 2026-12-02
+
+### Added
+- Pattern evaluation shows a progress bar, and says how to stop it.
+- Escape cancels the rectangle, or stops the evaluation. It also stops on its own after 120 seconds.
+- A short initial guess now explains itself: the polynomial is only a smooth start, and the correlation still runs.
+
+### Fixed
+- Evaluating a pattern no longer leaves the window stuck after the double-click. The spline extrapolates off the grid, as MATLAB does, and a failure shows a dialog and turns the controls back on.
+
 ## [2.2.0] - 2026-12-01
 
 ### Added

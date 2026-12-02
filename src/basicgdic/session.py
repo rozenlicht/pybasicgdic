@@ -241,6 +241,8 @@ class Session(SectionsMixin, IguessMixin):
         self.headless_stream = headless_stream
         self._stop = False
         self._continue = False
+        self._cancel = False
+        self._job = False
         self.liveview_cb = None
         self.waitbar_cb = None
         self.idle_cb = None

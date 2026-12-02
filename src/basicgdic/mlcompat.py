@@ -95,6 +95,9 @@ def gradient(F, dx=1.0, dy=1.0):
 class SplineInterp2:
     """interp2(x, y, V, XI, YI, 'spline', extrapval) with a reusable fit.
 
+    Pass extrapval=None to keep values outside the grid (MATLAB omits
+    extrapval for the spline method, and then extrapolates).
+
     MATLAB's 'spline' is a tensor product not-a-knot cubic spline; the
     FITPACK interpolating spline (s=0) has knots at the interior data
     points except the second and penultimate, i.e. the same not-a-knot
@@ -112,6 +115,11 @@ class SplineInterp2:
         XI = np.asarray(XI, dtype=float)
         YI = np.asarray(YI, dtype=float)
         out = self.spl.ev(YI.ravel(), XI.ravel()).reshape(XI.shape)
+        # None keeps the spline extrapolation. MATLAB's interp2 'spline'
+        # does that when extrapval is omitted; any other value is written
+        # onto queries outside the grid (and onto non-finite queries).
+        if extrapval is None:
+            return out.astype(self.dtype, copy=False)
         bad = ~((XI >= self.x[0]) & (XI <= self.x[-1]) & (YI >= self.y[0]) & (YI <= self.y[-1]))
         bad |= np.isnan(XI) | np.isnan(YI)
         if bad.any():

@@ -731,6 +731,9 @@ class MainWindow(QtWidgets.QWidget):
 
     # ---------------------------------------------------------------- figure events
     def eventFilter(self, obj, ev):
+        if ev.type() == QtCore.QEvent.KeyPress and ev.key() == QtCore.Qt.Key_Escape and obj in self.canvases.values():
+            self._run(self.s.keypress, "escape", None)
+            return False
         if ev.type() == QtCore.QEvent.Wheel and obj in self.canvases.values():
             dy = ev.angleDelta().y()
             if dy:

@@ -11,6 +11,7 @@ import os
 import numpy as np
 from PySide6 import QtCore, QtWidgets
 
+from ..dialogs import SelectionCancelled
 from ..fdlibm import cos as mlcos, sin as mlsin
 from ..mlcompat import mlinspace
 
@@ -158,7 +159,10 @@ class QtDialogs:
     def selectarea(self, B, kind="rect", *args):
         ax = self.axes_for("selectarea")
         sel = SelectArea(self.window, ax, np.asarray(B, float), kind, *args)
-        return sel.run()
+        out = sel.run()
+        if sel.cancelled:
+            raise SelectionCancelled()
+        return out
 
     def set_hint(self, text, highlight=True):
         """Match MATLAB title(...); color axeshl when highlight is True."""
@@ -324,6 +328,7 @@ class SelectArea(QtCore.QObject):
         self.B = B
         self.current = None
         self.color = "y"
+        self.cancelled = False
 
     # -- shapes (same as the MATLAB sub functions)
     def _shape(self, B):
@@ -467,6 +472,10 @@ class SelectArea(QtCore.QObject):
     def _key(self, ev):
         key = ev.key or ""
         if key in ("enter", "return"):
+            self.loop.quit()
+            return
+        if key == "escape":
+            self.cancelled = True
             self.loop.quit()
             return
         stride = 0.05

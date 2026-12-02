@@ -340,7 +340,13 @@ def _ui_strings(tag, v):
         out = _clean_stat(out)
     if tag == "dicmemsave":
         out = [_canon_memsave_label(x) for x in out]
-    return [x.rstrip() for x in out]
+    out = [x.rstrip() for x in out if "does not span this basis" not in x]
+    if tag == "corstatus":
+        # The iguess sentence is a status-log line in MATLAB. The correlate
+        # monitor repeats it, with the explanation, so a student sees it
+        # while the run is going.
+        out = [x for x in out if not x.startswith("iguess: too few")]
+    return out
 
 
 def compare_ui(rep, ui, mu):
@@ -399,6 +405,8 @@ def _clean_stat(lines):
         s = re.sub(r"free memory:? \d+ Mb", "free memory XX Mb", s)
         s = re.sub(r"Current free memory \d+ Mb", "Current free memory XX Mb", s)
         s = re.sub(r"Basic gdic tool started: .*", "Basic gdic tool started", s)
+        if "does not span this basis" in s:
+            continue
         mm = _NUMLINE.match(s)
         if mm:
             # iteration lines carry 4 significant digits of float values;
