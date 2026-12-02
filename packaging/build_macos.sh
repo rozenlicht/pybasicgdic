@@ -15,6 +15,9 @@ case "$HOST" in
 esac
 
 python3 -m pip install -e ".[packaging]"
+# pip would keep the wheels built for this runner. Swap in the same
+# versions built for older macOS, then refuse a library past that floor.
+python3 packaging/macos_compat_wheels.py
 python3 -m PyInstaller packaging/PyBasicGDIC.spec --noconfirm --clean
 
 APP="dist/PyBasicGDIC.app"
@@ -24,6 +27,11 @@ if [[ "$got" != "$HOST" ]]; then
     echo "PyBasicGDIC binary is '$got', runner is $HOST" >&2
     exit 1
 fi
+
+# dyld refuses the whole app when any library asks for a newer macOS than
+# the machine has, and Launch Services only says the application can't be
+# opened. 12.3 is the floor the swapped wheels actually meet.
+python3 packaging/macos_compat_wheels.py --check "$APP"
 DMG="dist/PyBasicGDIC-${VERSION}-${ARCH_NAME}.dmg"
 
 # Sign the app before packaging so the DMG contains the signed bundle.

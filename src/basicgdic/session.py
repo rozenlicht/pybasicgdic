@@ -71,7 +71,7 @@ def gui_defaults(screensize=(1, 1, 1920, 1200), figsize=(1200, 700), pc=None):
     color["waitbar2"] = color["fg"]
     color["c"] = [np.array([0.8, 0, 0]), np.array([0.8, 0, 0]), np.array([0, 0, 0.8])]
     color["cmap"] = np.repeat(mlinspace(0, 1, 64)[:, None], 3, axis=1)
-    color["cmapoverlay"] = np.array(json.loads(Path(_data_path("colormaps.json")).read_text())["parula64"])
+    color["cmapoverlay"] = np.array(json.loads(Path(_data_path("colormaps.json")).read_text(encoding="utf-8"))["parula64"])
     pos["w"], pos["h"] = figsize
     m = 10
     pan = {"margin": m, "width": 250}
@@ -111,7 +111,9 @@ def _data_path(name):
 
 
 def load_layout():
-    with _data_path("gui_layout.json").open("r") as fh:
+    # Windows opens text in the system code page (cp950, cp936, …). The layout
+    # is UTF-8, and those bytes are not legal in every code page.
+    with _data_path("gui_layout.json").open("r", encoding="utf-8") as fh:
         return json.load(fh)
 
 
@@ -150,9 +152,9 @@ def iniread(filename="basicgdic_defaults.ini", cwd=None):
             path = _user_settings_dir() / filename
         if not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(_data_path("basicgdic_defaults.ini").read_text())
+            path.write_text(_data_path("basicgdic_defaults.ini").read_text(encoding="utf-8"), encoding="utf-8")
     ini = {}
-    for raw in path.read_text().splitlines():
+    for raw in path.read_text(encoding="utf-8").splitlines():
         if not raw.strip():
             continue
         if re.match(r"^[%#\[]", raw):
@@ -192,7 +194,7 @@ def _eval_num(s):
 
 
 def iniwrite(filename, ini):
-    with open(filename, "w") as fh:
+    with open(filename, "w", encoding="utf-8") as fh:
         fh.write(f"% settings file written by basicgdic on {time.strftime('%d-%b-%Y %H:%M:%S')} \n")
         fh.write("% ================================================== \n")
         for name, item in ini.items():

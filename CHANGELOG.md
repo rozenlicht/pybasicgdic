@@ -18,6 +18,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versions follow
   MATLAB-exact `cos`/`sin` for very large arguments and was missing from
   clean installs.
 
+## [2.3.1] - 2026-12-02
+
+### Fixed
+- The Mac app opens on macOS 12.3 and later. PySide 6.12 was built for macOS 26 only, so older Macs reported that PyBasicGDIC could not be opened.
+- The Windows app opens when the system code page is not UTF-8. The layout file is UTF-8, and a Traditional Chinese Windows read it as cp950.
+
 ## [2.3.0] - 2026-12-02
 
 ### Added

@@ -29,6 +29,8 @@ Pre-built apps are attached to each
 | Windows (x64) | `PyBasicGDIC-<version>-windows-x64.zip` |
 | Python wheel / sdist | `pybasicgdic-<version>.whl` / `.tar.gz` |
 
+The Mac app needs macOS 12.3 or later.
+
 Release builds are Developer ID signed and notarized when the
 maintainer's signing secrets are configured (see
 [packaging/SIGNING.md](packaging/SIGNING.md)); unsigned local builds
